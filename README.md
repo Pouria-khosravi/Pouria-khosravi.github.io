@@ -24,10 +24,15 @@ To rebuild the packed asset from the original PLY with Python and NumPy, run
 python tools/prepare_bridge.py /path/to/bridge_8_cb_faro.ply
 ```
 
-## Computer vision examples
+## Point cloud processing and Scan-to-BIM
+
+The two office views and the [IFC4 model](assets/data/simulated-office.ifc) come from my public [Scan-to-BIM example](https://github.com/Pouria-khosravi/scan-to-bim). Both views use the same camera. The scan is a sample of the simulated points with the ceiling removed for visibility. The wall model shows the positions of the reconstructed doors and windows.
+
+The example uses a simulated office with 9,704,295 points from ten stations. The reconstruction found 9 of 9 walls, 5 doors and 13 windows. Two windows were obscured by cabinets. These results apply to the simulation. The downloadable IFC uses a relative filename and omits the optional change action in the owner history.
+
+## Survey imagery and computer vision
 
 - The orthophoto tiles are the public `manholes-cluster.png` and `manholes-pair.png` examples from [Geo Object Detection](https://huggingface.co/spaces/P-khosravi/geo-object-detection). The site displays simplified contours of the masks predicted by the ONNX demo at a minimum confidence of 0.30. The threshold control filters these saved predictions. The [model card](https://huggingface.co/P-khosravi/manhole-detection-yolo26) describes the training run and the comparison of object scales.
-- The indoor illustration is the [simulated office example](https://github.com/Pouria-khosravi/scan-to-bim).
 - The window photograph and the two highest-ranked renderings are the public transom and shutter query and front views of types 3106 and 3061 from [Revit Family Manager](https://huggingface.co/spaces/P-khosravi/revit-family-manager) with its default weights.
 
 ## Typography

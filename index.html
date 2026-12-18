@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pouria Khosravi | Civil Engineering, Geomatics &amp; Computer Vision</title>
-  <meta name="description" content="Pouria Khosravi, civil engineer in Milan. Research and development at WeScan Solutions, with projects in point cloud segmentation, object detection, photogrammetry and BIM.">
+  <meta name="description" content="Pouria Khosravi, civil engineer in Milan. Geospatial analysis, point cloud processing, Scan-to-BIM and computer vision at WeScan Solutions.">
   <link rel="canonical" href="https://pouria-khosravi.github.io/">
   <meta name="theme-color" content="#faf9f5">
   <meta property="og:type" content="website">
@@ -71,7 +71,7 @@
               <p class="role">Civil engineer <span aria-hidden="true">·</span> Milan, Italy</p>
             </div>
           </div>
-          <p>I’m an R&amp;D engineer and BIM specialist at <strong>WeScan Solutions</strong> in Bergamo. I work on point cloud segmentation, image registration and <a href="#detection">object detection in survey imagery</a>.</p>
+          <p>I’m an R&amp;D engineer and BIM specialist at <strong>WeScan Solutions</strong> in Bergamo. I work on point cloud processing, <a href="#segmentation">Scan-to-BIM</a> and <a href="#geospatial">geospatial analysis</a>.</p>
           <p>I earned my MSc in Civil Engineering for Risk Mitigation from <strong>Politecnico di Milano</strong> in 2025.</p>
           <ul class="contacts">
             <li><a href="mailto:Pourya.khosravi@gmail.com">Email</a></li>
@@ -118,6 +118,34 @@
           <h2 id="projects-heading">Selected projects</h2>
           <a href="https://github.com/Pouria-khosravi?tab=repositories">All repositories <span aria-hidden="true">↗</span></a>
         </div>
+
+        <article class="project" id="segmentation">
+          <div class="description">
+            <h3>Point cloud segmentation and Scan-to-BIM</h3>
+            <p class="byline">WeScan Solutions, 2025–2026</p>
+            <p>I used a pretrained Point Transformer V3 to classify walls, floors and openings in indoor scans. To locate radiators, I projected SAM 3 masks from several panoramas onto the point cloud and checked visibility from each camera.</p>
+            <p>My reconstruction code checks what each scanner could see before treating a gap as an opening. In the simulated office, it found all nine walls and 18 of 20 openings. Cabinets hid the other two windows.</p>
+            <div class="links">
+              <a href="https://github.com/Pouria-khosravi/scan-to-bim">Scan-to-BIM code</a>
+              <a href="assets/data/simulated-office.ifc" download>Office model (IFC)</a>
+              <a href="https://github.com/Pouria-khosravi/geo-object-detection#what-it-does">Panorama projection</a>
+            </div>
+          </div>
+          <figure class="evidence">
+            <fieldset class="office">
+              <legend class="sr-only">Compare the simulated office scan and reconstruction</legend>
+              <input type="radio" name="office" id="office-points" value="scan">
+              <label for="office-points">Point cloud</label>
+              <input type="radio" name="office" id="office-model" value="model" checked>
+              <label for="office-model">Reconstructed model</label>
+              <div class="drawing">
+                <img class="points" src="assets/img/office-points.webp" width="1000" height="620" alt="The office scan with furniture obscuring some of the windows." loading="lazy">
+                <img class="model" src="assets/img/office-model.webp" width="1000" height="620" alt="The reconstructed office with five doors and thirteen windows." loading="lazy">
+              </div>
+            </fieldset>
+            <figcaption>Simulated office, 9.7 million points from ten scan positions. <a href="assets/img/scan-to-bim.jpg">Viewer screenshot</a></figcaption>
+          </figure>
+        </article>
 
         <article class="project" id="detection">
           <div class="description">
@@ -168,25 +196,6 @@
               <span id="results" role="status">3 detections</span>
             </div>
             <figcaption>Predictions on two sample tiles from the Hugging Face demo.</figcaption>
-          </figure>
-        </article>
-
-        <article class="project" id="segmentation">
-          <div class="description">
-            <h3>Indoor point cloud segmentation and Scan-to-BIM</h3>
-            <p class="byline">WeScan Solutions, 2025–2026</p>
-            <p>I used a pretrained Point Transformer V3 to classify walls, floors and openings. For objects such as radiators, I projected SAM 3 masks from multiple panoramas onto the scan and checked which points each camera could see.</p>
-            <p>The public example uses a simulated office to show how scanner positions help distinguish a doorway from a patch of wall hidden by furniture.</p>
-            <div class="links">
-              <a href="https://github.com/Pouria-khosravi/scan-to-bim">Scan-to-BIM</a>
-              <a href="https://github.com/Pouria-khosravi/geo-object-detection#what-it-does">Panorama projection</a>
-            </div>
-          </div>
-          <figure class="evidence">
-            <a href="assets/img/scan-to-bim.jpg" aria-label="Open the full scan-to-BIM viewer screenshot">
-              <img src="assets/img/scan-to-bim.jpg" width="1200" height="675" alt="Wall faces and openings reconstructed over the point cloud of a simulated office." loading="lazy">
-            </a>
-            <figcaption>Wall and opening reconstruction on the public office example.</figcaption>
           </figure>
         </article>
 
@@ -251,9 +260,10 @@
             <p class="paper-title"><a href="https://www.politesi.polimi.it/handle/10589/240866">Semi-Automated Bridge Inspection using Drones and Deep Learning</a></p>
             <p>With Zahra Jalali Varnamkhasti. Politecnico di Milano, July 2025.</p>
           </article>
-          <article>
-            <h3>Field and laboratory projects</h3>
-            <p class="byline">Politecnico di Milano, group work, 2023–2024</p>
+          <article id="geospatial">
+            <h3>Geospatial analysis and fieldwork</h3>
+            <p class="byline">Politecnico di Milano, 2022–2024</p>
+            <p>I used ArcGIS Pro to map avalanche hazard in Lombardy and validated geospatial data for post-earthquake building surveys.</p>
             <p>At Orrido di Bellano, our group reconstructed a rock face from 110 photographs. We compared the joint orientations with measurements in the field and the results from smartphone LiDAR.</p>
             <p>In a separate rainfall experiment, we tracked movement on a laboratory slope using repeated laser scans and digital image correlation.</p>
           </article>
