@@ -748,7 +748,25 @@ html:has(#detail[open]) { overflow: hidden; }
   .hint, #terrain .probe, #terrain .probe-copy, .seam, .inspection, .field-tail { display: none; }
 }
 @media screen and (scripting: enabled) {
-  .scan-controls[hidden] { display: flex !important; visibility: hidden; }
+  /* Reserve the same space before the first WebGL frame and data fetch.
+     The controls stay outside the tab order until their handlers are ready. */
+  .scan-controls[hidden], .lab-floor .switches[hidden], #ranking .switches[hidden],
+  .weights[hidden], .match-controls[hidden], .tube-select[hidden], .profile-control[hidden] {
+    display: flex !important; visibility: hidden;
+  }
+  .field-sample img:first-child {
+    margin-block: 2.84rem 5rem; aspect-ratio: 2.11;
+  }
+}
+@media screen and (scripting: enabled) and (max-width: 1280px) {
+  .field-sample img:first-child { aspect-ratio: 1.85; }
+}
+@media screen and (scripting: enabled) and (max-width: 950px) {
+  .field-sample img:first-child { aspect-ratio: 1.56; margin-block: 2.33rem 4.2rem; }
+}
+@media screen and (scripting: enabled) and (max-width: 760px) {
+  .field-sample img:first-child { aspect-ratio: 1.7; }
+  .field-sample img:nth-child(2) { width: 48%; }
 }
 .codebox .comment { color: #b2c2ba; }
 .codebox .word { color: #f9b37e; }

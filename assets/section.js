@@ -8,31 +8,47 @@ function mark(svg, tag, props, label) {
   return node
 }
 
-// A median split in three dimensions. Nodes store indices, never rotated points.
-// The search skips a far branch only when its separating plane is beyond the
-// current kth hit. Squared distances keep the inner loop free of square roots.
+// The interval [lo, hi) is one subtree. Its midpoint stores the splitting
+// point. Partitioning indices in place keeps the original survey intact.
 export function makeIndex(points) {
-  const axis = new Uint8Array(points.length)
-  const left = new Int32Array(points.length)
-  const right = new Int32Array(points.length)
-  function build(ids, depth) {
-    if (!ids.length) return -1
-    const a = depth % 3
-    ids.sort((i, j) => points[i][a] - points[j][a])
-    const m = ids.length >> 1
-    const id = ids[m]
-    axis[id] = a
-    left[id] = build(ids.slice(0, m), depth + 1)
-    right[id] = build(ids.slice(m + 1), depth + 1)
-    return id
+  const ids = new Uint32Array(points.length)
+  for (let i = 0; i < ids.length; i++) ids[i] = i
+  const leafSize = 16
+
+  function partition(lo, hi, mid, axis) {
+    // Quickselect only the median. Equal coordinates are common in scan lines.
+    while (lo < hi) {
+      const pivot = points[ids[(lo + hi) >> 1]][axis]
+      let i = lo, j = hi
+      while (i <= j) {
+        while (points[ids[i]][axis] < pivot) i++
+        while (points[ids[j]][axis] > pivot) j--
+        if (i <= j) {
+          const t = ids[i]
+          ids[i++] = ids[j]
+          ids[j--] = t
+        }
+      }
+      if (mid <= j) hi = j
+      else if (mid >= i) lo = i
+      else return
+    }
   }
-  const root = build(points.map((_, i) => i), 0)
+
+  function build(lo, hi, axis) {
+    if (hi - lo <= leafSize) return
+    const mid = (lo + hi) >> 1
+    partition(lo, hi - 1, mid, axis)
+    const next = (axis + 1) % 3
+    build(lo, mid, next)
+    build(mid + 1, hi, next)
+  }
+  build(0, ids.length, 0)
+
   return function nearest(q, k = 16) {
     const best = []
-    function visit(id) {
-      if (id < 0) return
-      const p = points[id], a = axis[id]
-      const delta = q[a] - p[a]
+    if (k < 1) return best
+    function offer(p) {
       const d2 = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2
       let i = best.length
       while (i > 0 && best[i - 1].d2 > d2) i--
@@ -40,12 +56,25 @@ export function makeIndex(points) {
         best.splice(i, 0, { point: p, d2 })
         if (best.length > k) best.pop()
       }
-      visit(delta < 0 ? left[id] : right[id])
+    }
+    function visit(lo, hi, axis) {
+      if (hi - lo <= leafSize) {
+        for (let i = lo; i < hi; i++) offer(points[ids[i]])
+        return
+      }
+      const mid = (lo + hi) >> 1
+      const p = points[ids[mid]], delta = q[axis] - p[axis]
+      const next = (axis + 1) % 3
+      offer(p)
+      if (delta < 0) visit(lo, mid, next)
+      else visit(mid + 1, hi, next)
+      // Only cross the plane if it intersects the current search radius.
       if (best.length < k || delta * delta <= best[k - 1].d2) {
-        visit(delta < 0 ? right[id] : left[id])
+        if (delta < 0) visit(mid + 1, hi, next)
+        else visit(lo, mid, next)
       }
     }
-    visit(root)
+    visit(0, ids.length, 0)
     return best
   }
 }
@@ -115,9 +144,11 @@ export function linkSections(ground, { parts }, drawLine) {
       mark(plot, 'path', { d: 'M0 ' + Y(low + k * 65) + ' h760', stroke: '#d8dad2', 'stroke-width': 1 })
     }
     for (const p of ground) {
-      const [u, h, t] = project(p)
-      if (Math.abs(u) > 798 || Math.abs(t) > 65) continue
-      mark(plot, 'circle', { cx: X(u), cy: Y(h), r: 2.45, fill: '#596c74', opacity: .63 })
+      const dx = p[0] - x, dy = p[1] - y
+      if (Math.abs(dx * b - dy * a) > 65) continue
+      const u = dx * a + dy * b
+      if (Math.abs(u) > 798) continue
+      mark(plot, 'circle', { cx: X(u), cy: Y(p[2]), r: 2.45, fill: '#596c74', opacity: .63 })
     }
     for (const [i, part] of parts.entries()) {
       const paths = sectionSegments(part, project)

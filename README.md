@@ -13,6 +13,8 @@ Run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open [
 - [field.jsx](src/field.jsx) shares one camera pose between two React views. [panorama.js](src/panorama.js) projects rays into a spherical image using WebGL or Canvas. Two tabs on the same origin exchange saved views through BroadcastChannel.
 - [The Python examples](examples/) include a local FastAPI server for independent clients, the survey queries and an OpenCV matching experiment. The public page runs in the browser.
 
+Run `npm test` to check the [browser k-d tree](tools/section.test.mjs) against an exhaustive search at all 34 curb probes. The tests also cover empty samples, coincident points and out-of-bounds queries.
+
 After changing a file under `src/`, run `npm ci` and `npm run build` with a current Node.js LTS release. [The build script](tools/build.mjs) regenerates the two bundles and the [React](assets/field-license.txt) and [Three.js](assets/three-license.txt) license notices. HTML, CSS and other JavaScript modules need no build.
 
 ## Survey and model examples
@@ -33,7 +35,7 @@ At each section the [browser k-d tree](assets/section.js) looks up 16 neighbours
 
 ### Object detection and family search
 
-The [building services examples](https://pouria-khosravi.github.io/#detection) use tight crops and saved instance masks. Each enclosing box comes from the extent of its mask. The percentage is the fraction of box pixels inside the mask. It measures coverage, independent of detection confidence. The [orthophoto model](https://huggingface.co/spaces/P-khosravi/geo-object-detection) is a separate trained model.
+The [building services examples](https://pouria-khosravi.github.io/#detection) use tight crops and saved instance masks. Each enclosing box comes from the extent of its mask. Select a fixture to see which pixels fall inside its box and outside its mask. The percentage in the overview is the fraction of box pixels inside the mask. It measures coverage, independent of detection confidence. The [orthophoto model](https://huggingface.co/spaces/P-khosravi/geo-object-detection) is a separate trained model.
 
 The [family search figure](https://pouria-khosravi.github.io/#family-search) uses three query images and front views of 36 window types from my [Revit family search](https://huggingface.co/spaces/P-khosravi/revit-family-manager). The browser changes the relative weight of two precomputed image similarities from OpenCLIP and DINOv2. The full search also uses catalogue text and other viewing directions.
 

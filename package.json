@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "test": "node --test tools/section.test.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

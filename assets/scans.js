@@ -10,7 +10,11 @@ async function read(path) {
 async function unpack(name, dimensions) {
   const blob = await read(name + '.pack')
   const stream = blob.body.pipeThrough(new DecompressionStream('gzip'))
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
+  return decodePoints(new Uint8Array(await new Response(stream).arrayBuffer()), dimensions)
+}
+
+// Each millimetre coordinate is a 16-bit delta, low bytes then high bytes.
+export function decodePoints(bytes, dimensions) {
   const n = bytes.length / (dimensions * 2)
   if (!n || !Number.isInteger(n)) throw new Error('Incomplete survey data')
   const points = new Int16Array(n * dimensions)
@@ -25,9 +29,15 @@ async function unpack(name, dimensions) {
   return points
 }
 
+// Large point layers are allocated once and uploaded without a second copy.
+function triples(values) {
+  const floats = values instanceof Float32Array ? values : new Float32Array(values)
+  return new THREE.BufferAttribute(floats, 3)
+}
+
 function geometry(xyz) {
   const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3))
+  g.setAttribute('position', triples(xyz))
   return g
 }
 function line(scene, coords, color, width = 1) {
@@ -59,7 +69,7 @@ function mesh(scene, part, color, options = {}) {
 
 function points(scene, xyz, rgb, size) {
   const g = geometry(xyz)
-  g.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3))
+  g.setAttribute('color', triples(rgb))
   const dots = new THREE.PointsMaterial({ vertexColors: true, size, sizeAttenuation: false })
   const obj = new THREE.Points(g, dots)
   obj.userData.pointSize = size
@@ -98,26 +108,41 @@ function opening(scene, raw, parts) {
 }
 
 function terrain(scene, raw, data, render) {
-  const layers = Array.from({ length: 5 }, () => ({ xyz: [], rgb: [], gray: [] }))
+  const counts = [0, 0, 0, 0, 0]
+  for (let i = 3; i < raw.length; i += 4) counts[raw[i]]++
+  const layers = counts.map(n => ({
+    xyz: new Float32Array(3 * n),
+    rgb: new Float32Array(3 * n),
+    gray: new Float32Array(3 * n),
+    offset: 0
+  }))
   const ground = []
   const colors = [0x435964, 0xcb6e30, 0xa99963, 0x7a5138, 0x335942].map(hex => new THREE.Color(hex))
   for (let i = 0; i < raw.length; i += 4) {
     const x = raw[i], y = raw[i + 1], z = raw[i + 2], cls = raw[i + 3]
     const group = layers[cls]
     if (cls < 3) ground.push([x, y, z])
-    group.xyz.push(x, y, z)
+    const j = group.offset
+    group.offset += 3
+    group.xyz[j] = x
+    group.xyz[j + 1] = y
+    group.xyz[j + 2] = z
     const c = colors[cls]
     const rough = (((x * 173 + y * 67 + z * 53) & 511) / 512 - .5)
     const light = cls === 4 ? (.49 + .000065 * z + .24 * Math.sin(.0019*x + .0021*z) * Math.sin(.001*y + .005*z) + rough * .98) : 1 + .53 * rough
     const f = cls === 4 ? Math.max(0, (z - 1000) / 13000) : 0
-    group.rgb.push(c.r * light + .087 * f, c.g * light + .12 * f, c.b * light + .023 * f)
+    group.rgb[j] = c.r * light + .087 * f
+    group.rgb[j + 1] = c.g * light + .12 * f
+    group.rgb[j + 2] = c.b * light + .023 * f
     const k = .27 + z / 22500 + rough * .33
-    group.gray.push(k * .82, k * .95, k)
+    group.gray[j] = k * .82
+    group.gray[j + 1] = k * .95
+    group.gray[j + 2] = k
   }
   const survey = layers.map(({ xyz, rgb, gray }, i) => {
     const obj = points(scene, xyz, rgb, [1.79, 2.52, 1.86, 1.87, 1.32][i])
     obj.userData.rgb = obj.geometry.getAttribute('color')
-    obj.userData.gray = new THREE.Float32BufferAttribute(gray, 3)
+    obj.userData.gray = triples(gray)
     return obj
   })
   const bed = data.parts.map((part, i) => mesh(scene, part, i ? 0xbdb576 : 0x68828c, { wire: true }))
