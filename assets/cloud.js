@@ -1,122 +1,293 @@
-// The hero: a "scanned" building as a point cloud, sampled procedurally in the browser.
-// Additive blending and a height gradient give the glow; it slowly orbits and leans towards the
-// pointer. Pauses when off screen or when the user prefers reduced motion.
-import * as THREE from "three";
+// SemanticBridge, terrestrial scan 08. Data preparation and attribution in README.md.
+// Only the view and the fraction of labels shown change. Points stay in survey space.
+const figure = document.querySelector('#bridge');
+const canvas = figure.querySelector('canvas');
+const controls = figure.querySelector('.scan-controls');
+const range = figure.querySelector('#reveal');
+const toggle = figure.querySelector('#play');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-const canvas = document.getElementById("cloud");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
-camera.up.set(0, 0, 1);
+async function loadPoints() {
+  const request = await fetch(new URL('data/bridge.bin', import.meta.url));
+  if (!request.ok) throw new Error('Bridge scan unavailable');
+  const stream = request.body.pipeThrough(new DecompressionStream('gzip'));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  const count = bytes.length / 8;
+  if (!Number.isInteger(count) || count === 0) throw new Error('Invalid scan length');
 
-let seed = 7;
-const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-const P = [], H = [];
-const push = (x, y, z) => { P.push(x, y, z); H.push(z); };
-
-// ground with a road cross and some noise
-for (let i = 0; i < 52000; i++) {
-  const r = Math.sqrt(rand()) * 46, a = rand() * Math.PI * 2;
-  const x = Math.cos(a) * r, y = Math.sin(a) * r;
-  push(x, y, 0.15 * Math.sin(x * 0.2) * Math.cos(y * 0.17));
-}
-// an L-shaped building with window grids, scanned from outside (facades + roof)
-const blocks = [[-14, -6, 14, 6, 13], [4, 6, 14, 18, 9]];
-for (const [x0, y0, x1, y1, h] of blocks) {
-  const faces = [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
-  for (const [ax, ay, bx, by] of faces) {
-    const len = Math.hypot(bx - ax, by - ay);
-    const n = Math.round(len * h * 22);
-    for (let i = 0; i < n; i++) {
-      const s = rand(), z = rand() * h, u = s * len;
-      const win = (u % 2.6) > 0.6 && (u % 2.6) < 2.0 && (z % 3.2) > 1.0 && (z % 3.2) < 2.5 && z > 1;
-      if (win && rand() < 0.85) continue;
-      push(ax + (bx - ax) * s, ay + (by - ay) * s, z);
+  // Interleave three signed centimetre coordinates, luminance and class in 8 bytes.
+  const data = new Uint8Array(bytes.length);
+  for (let axis = 0; axis < 3; axis++) {
+    let coordinate = 0;
+    const low = 2 * axis * count;
+    for (let i = 0; i < count; i++) {
+      coordinate = (coordinate + bytes[low + i] + (bytes[low + i + count] << 8)) & 65535;
+      const offset = 8 * i + 2 * axis;
+      data[offset] = coordinate;
+      data[offset + 1] = coordinate >> 8;
     }
   }
-  const roof = Math.round((x1 - x0) * (y1 - y0) * 10);
-  for (let i = 0; i < roof; i++) push(x0 + rand() * (x1 - x0), y0 + rand() * (y1 - y0), h);
-}
-// trees
-for (let t = 0; t < 26; t++) {
-  const a = rand() * Math.PI * 2, r = 22 + rand() * 18;
-  const cx = Math.cos(a) * r, cy = Math.sin(a) * r, cr = 1.6 + rand() * 1.8, ch = 4 + rand() * 3;
-  for (let i = 0; i < 700; i++) {
-    const u = rand() * 2 - 1, p = rand() * Math.PI * 2, s = Math.sqrt(1 - u * u);
-    push(cx + Math.cos(p) * s * cr, cy + Math.sin(p) * s * cr, ch + u * cr * 1.2);
+  for (let i = 0; i < count; i++) {
+    data[i * 8 + 6] = bytes[6 * count + i];
+    data[i * 8 + 7] = bytes[7 * count + i];
   }
-  for (let i = 0; i < 80; i++) push(cx, cy, rand() * ch);
+  return data;
 }
 
-const geo = new THREE.BufferGeometry();
-geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-geo.setAttribute("h", new THREE.Float32BufferAttribute(H, 1));
-const mat = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  uniforms: { uTime: { value: 0 }, uScale: { value: 1 } },
-  vertexShader: `
-    attribute float h;
-    uniform float uTime, uScale;
-    varying vec3 vColor;
-    varying float vFade;
-    void main() {
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      gl_Position = projectionMatrix * mv;
-      gl_PointSize = clamp(2.6 * uScale * 60.0 / -mv.z, 1.0, 5.0);
-      float t = clamp(h / 13.0, 0.0, 1.0);
-      vec3 low = vec3(0.10, 0.45, 0.85), mid = vec3(0.22, 0.74, 0.97), high = vec3(0.66, 0.55, 0.98);
-      vColor = t < 0.5 ? mix(low, mid, t * 2.0) : mix(mid, high, (t - 0.5) * 2.0);
-      // a scan line sweeping upwards, like a scanner pass
-      float sweep = fract(uTime * 0.07);
-      vColor += vec3(0.5, 0.9, 1.0) * smoothstep(0.03, 0.0, abs(t - sweep)) * step(0.02, h);
-      vFade = smoothstep(95.0, 35.0, -mv.z);
-    }`,
-  fragmentShader: `
-    varying vec3 vColor;
-    varying float vFade;
-    void main() {
-      vec2 c = gl_PointCoord * 2.0 - 1.0;
-      float d = dot(c, c);
-      if (d > 1.0) discard;
-      gl_FragColor = vec4(vColor * (1.0 - d * 0.6), 0.55 * vFade);
-    }`,
-});
-const cloud = new THREE.Points(geo, mat);
-scene.add(cloud);
+const vertex = `#version 300 es
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec2 survey;
+uniform mat3 view;
+uniform vec2 scale;
+uniform float reveal;
+uniform float radius;
+out vec3 ink;
 
-let tx = 0, ty = 0, px = 0, py = 0;
-addEventListener("pointermove", (e) => {
-  tx = (e.clientX / innerWidth - 0.5) * 0.35;
-  ty = (e.clientY / innerHeight - 0.5) * 0.2;
-});
-const resize = () => {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  mat.uniforms.uScale.value = Math.min(1.4, innerHeight / 800);
-};
-addEventListener("resize", resize);
-resize();
+// Ground, foliage, abutments, superstructure, pavement, rails, signs and piers.
+const vec3 classes[9] = vec3[9](
+  vec3(130.), vec3(177.,161.,135.), vec3(61.,110.,79.),
+  vec3(186.,82.,49.), vec3(30.,75.,99.), vec3(44.,110.,141.),
+  vec3(223.,145.,41.), vec3(130.), vec3(186.,82.,49.)
+);
 
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let visible = true;
-new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
-const t0 = performance.now();
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (!visible && now - t0 > 500) return;
-  const t = still ? 8 : (now - t0) / 1000;
-  px += (tx - px) * 0.04;
-  py += (ty - py) * 0.04;
-  const a = t * 0.06 + px + 0.6, r = 58;
-  camera.position.set(Math.cos(a) * r, Math.sin(a) * r, 24 + py * 30);
-  camera.lookAt(0, 4, 4);
-  // on wide screens shift the cloud right so the text has room
-  camera.setViewOffset(innerWidth, innerHeight, innerWidth > 900 ? -innerWidth * 0.18 : 0, 0, innerWidth, innerHeight);
-  mat.uniforms.uTime.value = t;
-  renderer.render(scene, camera);
+void main() {
+  vec3 p = position * 0.01;
+  vec3 v = view * (p - vec3(-0.75,0.,1.8));
+  gl_Position = vec4(v.xy * scale, v.z / 65., 1.);
+  int id = int(survey.y);
+  float grey = clamp(0.91 * survey.x - 6., 23., 178.);
+  vec3 raw = vec3(grey * 0.91, grey * 0.97, grey);
+  float shade = clamp((survey.x - 113.) / 165., -0.5, 0.62);
+  vec3 labelled = classes[id] * (1. + shade * .56) + shade * 23.;
+
+  // A narrow spatial boundary, perpendicular to the bridge axis, reveals the labels.
+  float frontier = mix(-32., 32., reveal);
+  float covered = 1. - smoothstep(frontier - .75, frontier + .75, p.x);
+  ink = mix(raw, labelled, covered) / 255.;
+  gl_PointSize = radius * (id == 2 ? .86 : (id == 6 ? 1.10 : 1.));
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+in vec3 ink;
+out vec4 color;
+void main() {
+  vec2 p = gl_PointCoord - 0.5;
+  float r = dot(p,p);
+  if (r > .25) discard;
+  float alpha = 1. - smoothstep(.10,.25,r);
+  color = vec4(ink * alpha, alpha);
+}`;
+
+function makeRenderer(gl, data) {
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(shader));
+    }
+    return shader;
+  }
+  const program = gl.createProgram();
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program));
+  }
+  gl.useProgram(program);
+  const uniform = name => gl.getUniformLocation(program, name);
+  const view = uniform('view');
+  const scale = uniform('scale');
+  const reveal = uniform('reveal');
+  const radius = uniform('radius');
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.vertexAttribPointer(0, 3, gl.SHORT, false, 8, 0);
+  gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, false, 8, 6);
+  gl.enableVertexAttribArray(0);
+  gl.enableVertexAttribArray(1);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  return (yaw, pitch, fraction) => {
+    const a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
+    const x = Math.cos(a), y = Math.sin(a), c = Math.cos(b), s = Math.sin(b);
+    const aspect = canvas.width / canvas.height;
+    const span = Math.max(2 * (30.4 * Math.abs(x) + 11.6 * Math.abs(y)), 32.8 * aspect);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix3fv(view, false, [x, y*s, y*c, -y, x*s, x*c, 0, c, -s]);
+    gl.uniform2f(scale, 2 / span, 2 * aspect / span);
+    gl.uniform1f(radius, Math.max(1.45, canvas.width / 475));
+    gl.uniform1f(reveal, fraction);
+    gl.drawArrays(gl.POINTS, 0, data.length / 8);
+  };
 }
-requestAnimationFrame(frame);
+
+function animate(draw, interactive) {
+  const period = 16000, start = 1000, sweep = 6000, hold = 4600;
+  let time = reduced.matches ? start + sweep : 0;
+  let playing = !reduced.matches, inView = true, frame = 0, last = null;
+  let direction = 43, elevation = 18, drag, lost = false;
+  let baseAngle = direction, basePitch = elevation;
+
+  function paint() {
+    draw(direction, elevation, range.valueAsNumber / 100);
+    if (!interactive) return;
+    const degrees = Math.round(direction) % 360;
+    if (canvas.getAttribute('aria-valuenow') !== String(degrees)) {
+      canvas.setAttribute('aria-valuenow', degrees);
+      canvas.setAttribute('aria-valuetext', degrees + ' degrees');
+    }
+  }
+  function resize() {
+    if (!interactive) return paint();
+    const w = Math.round(Math.min(1640, canvas.clientWidth * 2));
+    if (w === 0) return;
+    canvas.width = w;
+    canvas.height = Math.round(w * canvas.clientHeight / canvas.clientWidth);
+    paint();
+  }
+
+  function tick(now) {
+    frame = requestAnimationFrame(tick);
+    if (last !== null && now - last < 32) return;
+    time = (time + (last === null ? 0 : Math.min(now - last, 120))) % period;
+    last = now;
+    const progress = Math.min(1, Math.max(0,
+      Math.min((time - start) / sweep, (period - time) / (period - start - sweep - hold))));
+    range.value = progress * 100;
+    const phase = 2 * Math.PI * time / period;
+    direction = (360 + baseAngle + 6 * Math.sin(phase)) % 360;
+    elevation = basePitch + 1.65 * Math.sin(phase * 2);
+    paint();
+  }
+
+  function updatePlayback() {
+    cancelAnimationFrame(frame);
+    last = null;
+    toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+    toggle.title = toggle.getAttribute('aria-label');
+    toggle.dataset.playing = String(playing);
+    if (playing && inView && !lost && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function pause() {
+    playing = false;
+    updatePlayback();
+  }
+  function compare(value) {
+    pause();
+    range.value = value;
+    time = start + sweep * range.valueAsNumber / 100;
+    paint();
+  }
+
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    if (playing) {
+      // Continue around the visitor's chosen viewpoint without snapping back.
+      const phase = 2 * Math.PI * time / period;
+      baseAngle = direction - 6 * Math.sin(phase);
+      basePitch = 18;
+    }
+    updatePlayback();
+  });
+  range.addEventListener('input', () => compare(range.value));
+  range.addEventListener('pointerdown', pause);
+  range.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    compare(range.valueAsNumber + (['ArrowLeft', 'ArrowDown'].includes(e.key) ? -5 : 5));
+  });
+  controls.querySelectorAll('[data-level]').forEach(button => {
+    button.addEventListener('click', () => compare(button.dataset.level));
+  });
+  canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag = { start: e.clientX, angle: direction };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.start;
+    if (Math.abs(dx) < 3 && playing) return;
+    if (playing) pause();
+    direction = ((drag.angle + dx * 215 / canvas.clientWidth) % 360 + 360) % 360;
+    paint();
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  canvas.addEventListener('keydown', e => {
+    const angles = { ArrowRight: direction + 5, ArrowLeft: direction - 5,
+      ArrowUp: direction + 5, ArrowDown: direction - 5, Home: 0, End: 359 };
+    if (!Object.hasOwn(angles, e.key)) return;
+    e.preventDefault();
+    pause();
+    direction = (angles[e.key] + 360) % 360;
+    paint();
+  });
+
+  reduced.addEventListener('change', e => { if (e.matches) compare(100); });
+  document.addEventListener('visibilitychange', updatePlayback);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    updatePlayback();
+  }).observe(figure);
+  new ResizeObserver(resize).observe(canvas);
+  controls.hidden = false;
+  canvas.tabIndex = interactive ? 0 : -1;
+  range.value = reduced.matches ? 100 : 0;
+  resize();
+  if (interactive) figure.classList.add('live');
+  updatePlayback();
+  return available => {
+    lost = !available;
+    figure.classList.toggle('live', available);
+    controls.hidden = lost;
+    canvas.tabIndex = lost ? -1 : 0;
+    if (available) resize();
+    updatePlayback();
+  };
+}
+
+// Both fallback frames are renderings of the same returns at the same viewpoint.
+async function fixedView() {
+  const raw = new Image();
+  raw.alt = '';
+  raw.src = new URL('img/scan.webp', import.meta.url);
+  await raw.decode();
+  canvas.before(raw);
+  // Keep the segmented frame underneath the sliding grayscale layer.
+  figure.querySelector('source').remove();
+  animate((_, __, fraction) => {
+    raw.style.clipPath = 'inset(0 0 0 ' + (fraction * 100) + '%)';
+  }, false);
+}
+
+async function start() {
+  if (!('DecompressionStream' in window)) return fixedView();
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
+  if (!gl) return fixedView();
+  let points, renderer;
+  try {
+    points = await loadPoints();
+    renderer = makeRenderer(gl, points);
+  } catch {
+    return fixedView();
+  }
+  const setAvailable = animate((...args) => renderer(...args), true);
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    setAvailable(false);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    renderer = makeRenderer(gl, points);
+    setAvailable(true);
+  });
+}
+
+if ('ResizeObserver' in window && 'IntersectionObserver' in window) {
+  start().catch(() => { controls.hidden = true; });
+}

@@ -1,179 +1,322 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pouria Khosravi · Reality capture software</title>
-  <meta name="description" content="Pouria Khosravi builds software for 3D reality capture: point cloud streaming, 360° panorama viewers, scan-to-BIM reconstruction and BIM tools." />
-  <meta property="og:title" content="Pouria Khosravi · Reality capture software" />
-  <meta property="og:description" content="Point clouds, 360° panoramas, scan-to-BIM and the web tools around them." />
-  <meta property="og:image" content="assets/img/pointcloud-lod-streaming.jpg" />
-  <meta name="color-scheme" content="dark" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cg fill='%2338bdf8'%3E%3Ccircle cx='9' cy='21' r='2.6'/%3E%3Ccircle cx='16' cy='11' r='2.6'/%3E%3Ccircle cx='23' cy='18' r='2.6'/%3E%3C/g%3E%3Cg fill='%23a78bfa'%3E%3Ccircle cx='14' cy='24' r='1.8'/%3E%3Ccircle cx='22' cy='8' r='1.8'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css" />
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pouria Khosravi | Civil Engineering, Geomatics &amp; Computer Vision</title>
+  <meta name="description" content="Pouria Khosravi, civil engineer in Milan. Research and development at WeScan Solutions, with projects in point cloud segmentation, object detection, photogrammetry and BIM.">
+  <link rel="canonical" href="https://pouria-khosravi.github.io/">
+  <meta name="theme-color" content="#faf9f5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pouria-khosravi.github.io/">
+  <meta property="og:title" content="Pouria Khosravi | Civil Engineer">
+  <meta property="og:description" content="Research, software and fieldwork in geomatics, computer vision and building information modeling.">
+  <meta property="og:image" content="https://pouria-khosravi.github.io/assets/img/preview.jpg">
+  <meta property="og:image:alt" content="Pouria Khosravi, civil engineer. A laser scan of a bridge with structural elements shown in color.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/bridge.svg">
+  <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/cloud.js"></script>
+  <script defer src="assets/detection.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Pouria Khosravi",
+      "image": "https://pouria-khosravi.github.io/assets/img/pouria-khosravi.webp",
+      "url": "https://pouria-khosravi.github.io/",
+      "jobTitle": "Research and Development Engineer, BIM Specialist",
+      "worksFor": {"@type": "Organization", "name": "WeScan Solutions"},
+      "alumniOf": [
+        {"@type": "CollegeOrUniversity", "name": "Politecnico di Milano"},
+        {"@type": "CollegeOrUniversity", "name": "Sharif University of Technology International Campus"}
+      ],
+      "sameAs": [
+        "https://github.com/Pouria-khosravi",
+        "https://huggingface.co/P-khosravi",
+        "https://www.linkedin.com/in/pouria-khosravi/"
+      ]
+    }
   </script>
 </head>
-<body>
-  <canvas id="cloud" aria-hidden="true"></canvas>
-  <div class="veil"></div>
+<body id="top">
+  <a class="skip" href="#profile">Skip to profile</a>
+  <div class="page">
+    <header class="masthead">
+      <nav aria-label="Page sections">
+        <a href="#projects">Projects</a>
+        <a href="#research">Research</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+      </nav>
+      <a class="cv" href="Pouria-Khosravi-CV.pdf">
+        <span class="long">Curriculum vitae</span><span class="short">CV</span> <span class="pdf">(PDF)</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 13 13 3M3.5 3H13v9.5"/>
+        </svg>
+      </a>
+    </header>
 
-  <nav class="top">
-    <a class="me" href="#">Pouria Khosravi</a>
-    <div>
-      <a href="#work">Work</a>
-      <a href="#stack">Stack</a>
-      <a href="https://github.com/Pouria-khosravi" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </nav>
+    <main>
+      <div class="profile" id="profile">
+        <div class="bio">
+          <div class="identity">
+            <img class="portrait" src="assets/img/pouria-khosravi.webp" width="480" height="480" alt="Pouria Khosravi in front of a city map">
+            <div>
+              <h1>Pouria Khosravi</h1>
+              <p class="role">Civil engineer <span aria-hidden="true">·</span> Milan, Italy</p>
+            </div>
+          </div>
+          <p>I’m an R&amp;D engineer and BIM specialist at <strong>WeScan Solutions</strong> in Bergamo. I work on point cloud segmentation, image registration and <a href="#detection">object detection in survey imagery</a>.</p>
+          <p>I earned my MSc in Civil Engineering for Risk Mitigation from <strong>Politecnico di Milano</strong> in 2025.</p>
+          <ul class="contacts">
+            <li><a href="mailto:Pourya.khosravi@gmail.com">Email</a></li>
+            <li><a href="https://github.com/Pouria-khosravi">GitHub</a></li>
+            <li><a href="https://huggingface.co/P-khosravi">Hugging Face</a></li>
+            <li><a href="https://www.linkedin.com/in/pouria-khosravi/">LinkedIn</a></li>
+          </ul>
+        </div>
 
-  <header class="hero">
-    <p class="kicker">Reality capture · 3D web · BIM</p>
-    <h1>I turn laser scans and<br /><span class="grad">360° photos</span> into software<br />people can walk through.</h1>
-    <p class="lead">
-      I build the tools between a survey and a building model: streaming point clouds too big to
-      download into a browser, walking through panoramas, reconstructing walls and openings from
-      scans, and connecting all of it to Revit.
-    </p>
-    <div class="cta">
-      <a class="btn primary" href="#work">See the projects</a>
-      <a class="btn" href="https://github.com/Pouria-khosravi" target="_blank" rel="noopener">GitHub profile</a>
-    </div>
-    <p class="hint">The cloud behind this text is about 100,000 points, generated and drawn live in your browser.</p>
-  </header>
-
-  <section class="numbers">
-    <div><b data-count="15.5">0</b><span>million points streamed<br />per demo cloud</span></div>
-    <div><b data-count="0.7">0</b><span>mm median wall error<br />on the scan-to-BIM test scan</span></div>
-    <div><b data-count="9">0</b><span>projects you can<br />clone and run</span></div>
-    <div><b data-count="1">0</b><span>command to start<br />each one</span></div>
-  </section>
-
-  <main id="work">
-    <h2 class="section"><span>01</span> Work</h2>
-    <p class="section-lead">Most of these repositories are clean rewrites of things I built in production: the same
-      architecture and decisions, running on synthetic data so anyone can clone one and start it with a single
-      command. Geo object detection is my original research code, cleaned up for publishing.</p>
-
-    <article class="feature">
-      <a class="shot" href="https://github.com/Pouria-khosravi/pointcloud-lod-streaming"><img src="assets/img/pointcloud-lod-streaming.jpg" alt="Streamed point cloud of a procedural campus" loading="lazy" /></a>
-      <div class="text">
-        <p class="tag">Point clouds · WebGL</p>
-        <h3>Point cloud LOD streaming</h3>
-        <p>An octree builder writes one binary file; the browser reads only the nodes on screen with
-          HTTP range requests, inside a point budget. Positions stay quantised to 16 bits and are decoded by
-          the GPU, and eye-dome lighting makes points read as surfaces. Includes a reference Revit point
-          cloud engine for the same format.</p>
-        <ul class="chips"><li>TypeScript</li><li>three.js</li><li>GLSL</li><li>Octrees</li><li>C# / Revit API</li></ul>
-        <a class="more" href="https://github.com/Pouria-khosravi/pointcloud-lod-streaming">Repository →</a>
+        <figure id="bridge" aria-label="Bridge point cloud and semantic segmentation">
+          <div class="scene">
+            <picture>
+              <source media="screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)" srcset="assets/img/scan.webp">
+              <img class="poster" src="assets/img/bridge.webp" width="1080" height="630" fetchpriority="high" alt="A terrestrial laser scan of a bridge. Segmentation colors distinguish the deck, supports, railings, vegetation and ground.">
+            </picture>
+            <canvas role="slider" aria-label="Rotate bridge" aria-valuemin="0" aria-valuemax="359" aria-valuenow="43" aria-describedby="rotate-help" title="Drag or use the arrow keys to rotate"></canvas>
+          </div>
+          <span class="sr-only" id="rotate-help">Drag horizontally or use the arrow keys to rotate the scan.</span>
+          <div class="scan-controls" hidden>
+            <button type="button" id="play" aria-label="Pause animation" data-playing="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+                <path class="play-icon" d="M3 1.5 14 8 3 14.5Z"/>
+              </svg>
+            </button>
+            <button type="button" data-level="0">Laser scan</button>
+            <input id="reveal" type="range" min="0" max="100" step="0.1" value="0" aria-label="Percentage of point cloud segmented">
+            <button type="button" data-level="100">Segmented</button>
+          </div>
+          <figcaption class="key">
+            <span class="deck">Deck</span>
+            <span class="supports">Supports</span>
+            <span class="rails">Railings</span>
+            <span class="trees">Vegetation</span>
+            <span class="ground">Ground</span>
+            <a href="#scan-credit" aria-label="SemanticBridge 08 scan source and attribution">SemanticBridge 08</a>
+          </figcaption>
+        </figure>
       </div>
-    </article>
 
-    <article class="feature flip">
-      <a class="shot" href="https://github.com/Pouria-khosravi/scan-to-bim"><img src="assets/img/scan-to-bim.jpg" alt="Walls and openings reconstructed from a scan" loading="lazy" /></a>
-      <div class="text">
-        <p class="tag">3D reconstruction · Scan-to-BIM</p>
-        <h3>Scan to BIM</h3>
-        <p>From a registered scan to an IFC model of walls, doors and windows, with no one tracing
-          by hand. Two-face wall pairing measures thickness, and scanner visibility tells openings apart from
-          furniture shadows. On the test scan: 9/9 walls, 0.7 mm median error, 18/20 openings, zero false ones.</p>
-        <ul class="chips"><li>Python</li><li>NumPy / SciPy</li><li>IFC4</li><li>Ray casting</li></ul>
-        <a class="more" href="https://github.com/Pouria-khosravi/scan-to-bim">Repository →</a>
+      <section id="projects" aria-labelledby="projects-heading">
+        <div id="work"></div>
+        <div class="section-head">
+          <h2 id="projects-heading">Selected projects</h2>
+          <a href="https://github.com/Pouria-khosravi?tab=repositories">All repositories <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <article class="project" id="detection">
+          <div class="description">
+            <h3>Detecting manhole covers and drainage grates</h3>
+            <p class="byline">WeScan Solutions, 2026</p>
+            <p>I trained a YOLO26 model to map covers and grates in orthophotos. The detection run reached 0.822 mAP50. My software merges detections across overlapping tiles and exports the masks as georeferenced polygons for QGIS.</p>
+            <p>On one test tile, a single cover spanned about 180 pixels. The close-range model identified it correctly. A second model trained for objects 10 to 25 pixels across returned six false positives.</p>
+            <div class="links">
+              <a href="https://huggingface.co/spaces/P-khosravi/geo-object-detection">Hugging Face demo <span aria-hidden="true">↗</span></a>
+              <a href="https://huggingface.co/P-khosravi/manhole-detection-yolo26">Model weights</a>
+              <a href="https://github.com/Pouria-khosravi/geo-object-detection">Source code</a>
+            </div>
+          </div>
+          <figure class="evidence" id="detections">
+            <div class="tiles">
+              <div class="tile">
+                <img src="assets/img/manholes-cluster.png" width="640" height="640" alt="A storm drain and a rectangular cover side by side">
+                <div class="mask grate" data-score="0.941">
+                  <svg viewBox="0 0 160 160" aria-hidden="true">
+                    <path d="M1,58 1,100 32,100 33,99 39,99 40,100 41,99 41,67 42,66 43,58Z" fill-rule="evenodd"/>
+                    <rect x="1.1" y="58.2" width="42.0" height="41.8"/>
+                  </svg>
+                  <span>Grate 0.941</span>
+                </div>
+                <div class="mask cover" data-score="0.399">
+                  <svg viewBox="0 0 160 160" aria-hidden="true">
+                    <path d="M51,54 54,58 53,61 54,62 51,66 51,106 54,107 76,106 77,105 78,106 79,105 80,106 81,105 82,106 87,106 88,105 106,106 111,101 112,97 108,94 107,89 109,83 112,78 106,67 106,63 107,62 106,61 106,53 105,52 70,52 69,54 66,56 61,55 59,53 60,52 53,52Z" fill-rule="evenodd"/>
+                    <rect x="51.5" y="52.4" width="66.1" height="55.5"/>
+                  </svg>
+                  <span>Cover 0.399</span>
+                </div>
+              </div>
+              <div class="tile">
+                <img src="assets/img/manholes-pair.png" width="640" height="640" alt="A single rectangular cover on light paving">
+                <div class="mask cover" data-score="0.864">
+                  <svg viewBox="0 0 160 160" aria-hidden="true">
+                    <path d="M47,56 47,104 50,104 51,103 55,103 56,104 62,102 98,102 99,103 110,103 110,59 109,58 103,56Z" fill-rule="evenodd"/>
+                    <rect x="47.6" y="56.9" width="63.1" height="47.1"/>
+                  </svg>
+                  <span>Cover 0.864</span>
+                </div>
+              </div>
+            </div>
+            <div class="threshold" hidden>
+              <label for="cutoff">Confidence threshold</label>
+              <input id="cutoff" type="range" min="0.30" max="1" step="0.01" value="0.30">
+              <output for="cutoff" id="cutoff-value">0.30</output>
+              <span id="results" role="status">3 detections</span>
+            </div>
+            <figcaption>Predictions on two sample tiles from the Hugging Face demo.</figcaption>
+          </figure>
+        </article>
+
+        <article class="project" id="segmentation">
+          <div class="description">
+            <h3>Indoor point cloud segmentation and Scan-to-BIM</h3>
+            <p class="byline">WeScan Solutions, 2025–2026</p>
+            <p>I used a pretrained Point Transformer V3 to classify walls, floors and openings. For objects such as radiators, I projected SAM 3 masks from multiple panoramas onto the scan and checked which points each camera could see.</p>
+            <p>The public example uses a simulated office to show how scanner positions help distinguish a doorway from a patch of wall hidden by furniture.</p>
+            <div class="links">
+              <a href="https://github.com/Pouria-khosravi/scan-to-bim">Scan-to-BIM</a>
+              <a href="https://github.com/Pouria-khosravi/geo-object-detection#what-it-does">Panorama projection</a>
+            </div>
+          </div>
+          <figure class="evidence">
+            <a href="assets/img/scan-to-bim.jpg" aria-label="Open the full scan-to-BIM viewer screenshot">
+              <img src="assets/img/scan-to-bim.jpg" width="1200" height="675" alt="Wall faces and openings reconstructed over the point cloud of a simulated office." loading="lazy">
+            </a>
+            <figcaption>Wall and opening reconstruction on the public office example.</figcaption>
+          </figure>
+        </article>
+
+        <article class="project" id="family-search">
+          <div class="description">
+            <h3>Finding Revit families from survey photographs</h3>
+            <p class="byline">WeScan Solutions, 2026</p>
+            <p>I built a search tool that compares a site photograph with rendered views of Revit families. The demo combines OpenCLIP and DINOv2 image features with catalog metadata. You can change their weights and inspect the resulting geometry in 3D.</p>
+            <div class="links">
+              <a href="https://huggingface.co/spaces/P-khosravi/revit-family-manager">Hugging Face demo <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/Pouria-khosravi/family-visual-search">Code example</a>
+            </div>
+          </div>
+          <figure class="evidence">
+            <div class="windows">
+              <img src="assets/img/window.png" width="537" height="808" alt="Survey photograph of a window with a transom and shutter." loading="lazy">
+              <img src="assets/img/window-match.png" width="384" height="253" alt="First Revit match, a double casement with a transom." loading="lazy">
+              <img src="assets/img/window-alternate.png" width="384" height="253" alt="Second Revit match with a different frame." loading="lazy">
+            </div>
+            <figcaption>Survey photograph and the two highest-ranked families at the default weights.</figcaption>
+          </figure>
+        </article>
+
+        <div class="more-work">
+          <h3>Other software</h3>
+          <dl>
+            <div>
+              <dt><a href="https://github.com/Pouria-khosravi/tunnel-lining-twin">Tunnel inspection</a></dt>
+              <dd>A 3D tunnel model linked to survey panoramas and an unrolled map of the lining.</dd>
+            </div>
+            <div>
+              <dt><a href="https://github.com/Pouria-khosravi/pointcloud-lod-streaming">Point cloud streaming</a></dt>
+              <dd>An octree for loading the visible parts of a large scan in a browser or in Revit.</dd>
+            </div>
+            <div>
+              <dt><a href="https://github.com/Pouria-khosravi/panorama-walkthrough">Panorama viewer</a></dt>
+              <dd>A WebGL viewer for registered 360° images with floor plans and depth-based transitions.</dd>
+            </div>
+            <div>
+              <dt><a href="https://github.com/Pouria-khosravi/revit-agent">Revit Agent</a></dt>
+              <dd>An MCP server for inspecting and editing Revit models through undoable transactions.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="research" class="record">
+        <h2>Research</h2>
+        <div>
+          <article>
+            <h3>Conference paper</h3>
+            <p class="paper-title"><a href="https://doi.org/10.2749/incheon.2026.0815">Semi-Automated Bridge Inspection using Drones and Deep Learning</a></p>
+            <p>Tommaso Panigati, Zahra Jalali, <strong>Pouria Khosravi</strong>, Pier Francesco Giordano and Maria Pina Limongelli.</p>
+            <p><cite>IABSE Congress Reports</cite>, vol. 26, pp. 815–822. Incheon, South Korea, 2026.</p>
+            <div class="links">
+              <a href="https://doi.org/10.2749/incheon.2026.0815">DOI 10.2749/incheon.2026.0815</a>
+              <a href="assets/incheon.bib" download>BibTeX</a>
+            </div>
+          </article>
+          <article>
+            <h3>Unpublished master’s thesis</h3>
+            <p class="paper-title"><a href="https://www.politesi.polimi.it/handle/10589/240866">Semi-Automated Bridge Inspection using Drones and Deep Learning</a></p>
+            <p>With Zahra Jalali Varnamkhasti. Politecnico di Milano, July 2025.</p>
+          </article>
+          <article>
+            <h3>Field and laboratory projects</h3>
+            <p class="byline">Politecnico di Milano, group work, 2023–2024</p>
+            <p>At Orrido di Bellano, our group reconstructed a rock face from 110 photographs. We compared the joint orientations with measurements in the field and the results from smartphone LiDAR.</p>
+            <p>In a separate rainfall experiment, we tracked movement on a laboratory slope using repeated laser scans and digital image correlation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="experience" class="record">
+        <h2>Experience</h2>
+        <div>
+          <article>
+            <p class="dates">September 2025 – present</p>
+            <h3>Research and Development Engineer, BIM Specialist</h3>
+            <p class="affiliation">WeScan Solutions, Bergamo, Italy</p>
+            <p>I develop methods for processing laser scans, orthophotos and panoramic imagery. I also build and check Revit models against survey data. Recent work includes registering mobile mapping images to tunnel scans and fitting tunnel cross-sections to LiDAR data.</p>
+          </article>
+          <article>
+            <p class="dates">April – December 2021</p>
+            <h3>Project Manager Assistant</h3>
+            <p class="affiliation">Lenatechnic Construction Company, Kish, Iran</p>
+            <p>I prepared AutoCAD and Revit drawings and schedules for the renovation of a sports complex.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="education" class="record">
+        <h2>Education</h2>
+        <div>
+          <article>
+            <p class="dates">September 2022 – July 2025</p>
+            <h3>MSc in Civil Engineering for Risk Mitigation</h3>
+            <p class="affiliation">Politecnico di Milano, Lecco, Italy</p>
+          </article>
+          <article>
+            <p class="dates">September 2016 – September 2021</p>
+            <h3>BSc in Civil Engineering</h3>
+            <p class="affiliation">Sharif University of Technology International Campus, Kish, Iran</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="stack" class="record">
+        <h2>Technical skills</h2>
+        <dl class="skills">
+          <div><dt>Programming</dt><dd>Python, C#, TypeScript, JavaScript, SQL, MATLAB</dd></div>
+          <div><dt>Computer vision</dt><dd>PyTorch, OpenCV, YOLO, SAM, ONNX Runtime</dd></div>
+          <div><dt>3D survey and mapping</dt><dd>Open3D, CloudCompare, COLMAP, Metashape, QGIS, ArcGIS Pro</dd></div>
+          <div><dt>BIM and CAD</dt><dd>Revit, Revit API, IFC, AutoCAD, Civil 3D</dd></div>
+          <div><dt>Web and data</dt><dd>WebGL, React, FastAPI, PostgreSQL, Docker, AWS</dd></div>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <div class="footer-links">
+        <a href="mailto:Pourya.khosravi@gmail.com">Pourya.khosravi@gmail.com</a>
+        <a href="Pouria-Khosravi-CV.pdf">CV (PDF)</a>
+        <a class="up" href="#top">Back to top ↑</a>
       </div>
-    </article>
-
-    <article class="feature">
-      <a class="shot" href="https://github.com/Pouria-khosravi/panorama-walkthrough"><img src="assets/img/panorama-walkthrough.jpg" alt="360 panorama walkthrough with floor map" loading="lazy" /></a>
-      <div class="text">
-        <p class="tag">360° panoramas · WebGL2</p>
-        <h3>Panorama walkthrough</h3>
-        <p>A raw WebGL2 equirectangular renderer with depth-marched transitions, so walls and door
-          frames keep real parallax while you move. Floor map with view cone, level switching, a
-          line-of-sight graph computed offline, and links that reopen the exact view.</p>
-        <ul class="chips"><li>TypeScript</li><li>WebGL2</li><li>Vite</li><li>Python tooling</li></ul>
-        <a class="more" href="https://github.com/Pouria-khosravi/panorama-walkthrough">Repository →</a>
-      </div>
-    </article>
-
-    <div class="grid">
-      <a class="card" href="https://github.com/Pouria-khosravi/tunnel-lining-twin">
-        <img src="assets/img/tunnel-lining-twin.jpg" alt="Tunnel lining viewer" loading="lazy" />
-        <p class="tag">Digital twin · Inspection</p><h4>Tunnel lining twin</h4>
-        <p>3D bore, panoramas and the unrolled lining map tied to one selection. Pick a crack anywhere and every view follows.</p>
-      </a>
-      <a class="card" href="https://github.com/Pouria-khosravi/geo-object-detection">
-        <img src="assets/img/geo-object-detection.jpg" alt="Object detection platform" loading="lazy" />
-        <p class="tag">Computer vision · GIS</p><h4>Geo object detection</h4>
-        <p>Detections in panoramas ray-cast into point clouds, manholes found on orthophotos with a YOLO model I trained, exported to GIS and BIM.</p>
-      </a>
-      <a class="card" href="https://github.com/Pouria-khosravi/bim-crossfilter-dashboard">
-        <img src="assets/img/bim-crossfilter-dashboard.jpg" alt="BIM dashboard" loading="lazy" />
-        <p class="tag">BIM · Data</p><h4>BIM cross-filter dashboard</h4>
-        <p>Power BI-style slicers and charts over a building model. Filtering the data filters the geometry.</p>
-      </a>
-      <a class="card" href="https://github.com/Pouria-khosravi/revit-mcp-agent">
-        <img src="assets/img/revit-mcp-agent.jpg" alt="Revit agent console" loading="lazy" />
-        <p class="tag">AI agents · Revit</p><h4>Revit MCP agent</h4>
-        <p>Lets Claude Code and Codex read and edit Revit models. Every change is one undoable transaction, with dry runs and guardrails.</p>
-      </a>
-      <a class="card" href="https://github.com/Pouria-khosravi/survey-photo-360">
-        <img src="assets/img/survey-photo-360.jpg" alt="Survey photo app" loading="lazy" />
-        <p class="tag">Full stack · Security</p><h4>360° survey photos</h4>
-        <p>Projects, levels, rooms and photo pins on floor plans; PBKDF2 auth, hashed sessions and lossless EXIF stripping.</p>
-      </a>
-      <a class="card" href="https://github.com/Pouria-khosravi/family-visual-search">
-        <img src="assets/img/family-visual-search.jpg" alt="Family catalogue" loading="lazy" />
-        <p class="tag">Search · Revit families</p><h4>Family visual search</h4>
-        <p>A Revit family catalogue with 3D previews and similarity that blends shape and metadata, with weights you can move.</p>
-      </a>
-      <a class="card text-only" href="https://github.com/Pouria-khosravi/Defect-detection">
-        <p class="tag">Thesis · Deep learning</p><h4>Bridge defect detection</h4>
-        <p>My thesis: semi-automated bridge inspection with drones and deep learning. Code, sample data and workflows.</p>
-        <span class="more">Repository →</span>
-      </a>
-    </div>
-  </main>
-
-  <section id="stack">
-    <h2 class="section"><span>02</span> Stack</h2>
-    <div class="stack">
-      <div><h5>3D &amp; graphics</h5><p>WebGL2 / GLSL, three.js, point cloud LOD, equirectangular rendering, ray casting, eye-dome lighting</p></div>
-      <div><h5>Geometry &amp; vision</h5><p>NumPy, SciPy, Open3D, OpenCV, PCA normals, RANSAC, YOLO, SAM, DINOv2/v3, OpenCLIP</p></div>
-      <div><h5>BIM &amp; survey</h5><p>Revit API, pyRevit, IFC4 / IfcOpenShell, E57, LAS, registration, orthophotos, GeoPackage</p></div>
-      <div><h5>Applications</h5><p>TypeScript, React, Vite, Python (FastAPI, stdlib servers), Rust, C#, SQLite / PostgreSQL</p></div>
-      <div><h5>AI tooling</h5><p>MCP servers, agent tool design, Claude Code and Codex integrations, ONNX in the browser</p></div>
-      <div><h5>How I work</h5><p>Measure against ground truth, keep dependencies few, prefer one file and one command, write down the decisions</p></div>
-    </div>
-  </section>
-
-  <footer>
-    <p>Pouria Khosravi · <a href="https://github.com/Pouria-khosravi">github.com/Pouria-khosravi</a></p>
-    <p class="muted">All demos run on synthetic or openly licensed data. No client data appears anywhere.</p>
-  </footer>
-
-  <script type="module" src="assets/cloud.js"></script>
-  <script>
-    // count-up numbers when they scroll into view
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const el = e.target, end = parseFloat(el.dataset.count), dec = String(el.dataset.count).includes(".") ? 1 : 0;
-      const t0 = performance.now();
-      const tick = (now) => {
-        const k = Math.min(1, (now - t0) / 1100), v = end * (1 - Math.pow(1 - k, 3));
-        el.textContent = v.toFixed(dec);
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      io.unobserve(el);
-    }), { threshold: 0.6 });
-    document.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
-    // reveal on scroll
-    const rv = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.12 });
-    document.querySelectorAll(".feature, .card, .stack > div").forEach((el) => rv.observe(el));
-  </script>
+      <p id="scan-credit">The bridge illustration uses a downsampled, recolored scan and reference labels from
+        <a href="https://zenodo.org/records/18738225">SemanticBridge, bridge 08</a> by M. Kellner et al.
+        (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+        <a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io#bridge-visualization">Visualization source</a>
+      </p>
+    </footer>
+  </div>
 </body>
 </html>
