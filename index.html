@@ -19,9 +19,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/bridge.svg">
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=8a960455e8">
   <script type="module" src="assets/cloud.js"></script>
-  <script defer src="assets/detection.js"></script>
+  <script type="module" src="assets/portfolio.js?v=513955c474"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -48,12 +48,13 @@
   <div class="page">
     <header class="masthead">
       <nav aria-label="Page sections">
+        <a href="#education">Education</a>
+        <a href="#experience">Experience</a>
         <a href="#projects">Projects</a>
         <a href="#research">Research</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
+        <a class="skills-link" href="#stack">Skills</a>
       </nav>
-      <a class="cv" href="Pouria-Khosravi-CV.pdf">
+      <a class="cv" href="Pouria-Khosravi-CV.pdf?v=db7fdacae9">
         <span class="long">Curriculum vitae</span><span class="short">CV</span> <span class="pdf">(PDF)</span>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path d="M3 13 13 3M3.5 3H13v9.5"/>
@@ -71,8 +72,8 @@
               <p class="role">Civil engineer <span aria-hidden="true">·</span> Milan, Italy</p>
             </div>
           </div>
-          <p>I’m an R&amp;D engineer and BIM specialist at <strong>WeScan Solutions</strong> in Bergamo. I work on point cloud processing, <a href="#segmentation">Scan-to-BIM</a> and <a href="#geospatial">geospatial analysis</a>.</p>
-          <p>I earned my MSc in Civil Engineering for Risk Mitigation from <strong>Politecnico di Milano</strong> in 2025.</p>
+          <p>I work in research and development at <strong>WeScan Solutions</strong> in Bergamo. I use computer vision and geomatics to classify <a href="#terrain">point clouds</a>, locate <a href="#detection">objects in survey images</a> and check building models against laser scans.</p>
+          <p>I also build <a href="#viewer">survey viewers</a> and develop tools for <a href="#segmentation">Scan-to-BIM</a> and <a href="#geospatial">geospatial analysis</a>.</p>
           <ul class="contacts">
             <li><a href="mailto:Pourya.khosravi@gmail.com">Email</a></li>
             <li><a href="https://github.com/Pouria-khosravi">GitHub</a></li>
@@ -112,141 +113,463 @@
         </figure>
       </div>
 
+      <section id="education" class="record education">
+        <h2>Education</h2>
+        <div class="schools">
+          <article>
+            <img src="assets/maps/lecco.webp" width="1190" height="625" alt="Elevation contours around Lecco at the southern end of Lake Como." loading="lazy">
+            <div>
+              <p class="dates">September 2022 – July 2025</p>
+              <h3>MSc in Civil Engineering for Risk Mitigation</h3>
+              <p class="affiliation"><a href="https://www.polimi.it/en/il-politecnico/governance/strutture/campuses/lecco">Politecnico di Milano</a><br>Lecco, Italy</p>
+            </div>
+          </article>
+          <article>
+            <img src="assets/maps/kish.webp" width="1190" height="625" alt="Topographic contours of Kish Island with surrounding water depths." loading="lazy">
+            <div>
+              <p class="dates">September 2016 – September 2021</p>
+              <h3>BSc in Civil Engineering</h3>
+              <p class="affiliation">Sharif University of Technology International Campus<br>Kish, Iran</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+
+      <section id="experience" class="record">
+        <h2>Experience</h2>
+        <div>
+          <article>
+            <p class="dates">September 2025 – present</p>
+            <h3>Research and Development Engineer, BIM Specialist</h3>
+            <p class="affiliation">WeScan Solutions, Bergamo, Italy</p>
+            <p>I develop methods for processing laser scans, orthophotos and panoramic imagery. I also build and check Revit models against survey data.</p>
+          </article>
+          <article>
+            <p class="dates">April – December 2021</p>
+            <h3>Project Manager Assistant</h3>
+            <p class="affiliation">Lenatechnic Construction Company, Kish, Iran</p>
+            <p>I prepared AutoCAD and Revit drawings and schedules for the renovation of a sports complex.</p>
+          </article>
+        </div>
+      </section>
+
       <section id="projects" aria-labelledby="projects-heading">
         <div id="work"></div>
         <div class="section-head">
-          <h2 id="projects-heading">Selected projects</h2>
-          <a href="https://github.com/Pouria-khosravi?tab=repositories">All repositories <span aria-hidden="true">↗</span></a>
+          <h2 id="projects-heading">Research and development projects</h2>
+          <a href="https://github.com/Pouria-khosravi?tab=repositories">All repositories ↗</a>
         </div>
-
-        <article class="project" id="segmentation">
-          <div class="description">
-            <h3>Point cloud segmentation and Scan-to-BIM</h3>
-            <p class="byline">WeScan Solutions, 2025–2026</p>
-            <p>I used a pretrained Point Transformer V3 to classify walls, floors and openings in indoor scans. To locate radiators, I projected SAM 3 masks from several panoramas onto the point cloud and checked visibility from each camera.</p>
-            <p>My reconstruction code checks what each scanner could see before treating a gap as an opening. In the simulated office, it found all nine walls and 18 of 20 openings. Cabinets hid the other two windows.</p>
-            <div class="links">
-              <a href="https://github.com/Pouria-khosravi/scan-to-bim">Scan-to-BIM code</a>
-              <a href="assets/data/simulated-office.ifc" download>Office model (IFC)</a>
-              <a href="https://github.com/Pouria-khosravi/geo-object-detection#what-it-does">Panorama projection</a>
+        <nav class="index" aria-label="Project index">
+          <a href="#terrain">Point clouds</a>
+          <a href="#opencv">Registration</a>
+          <a href="#tunnel">Tunnel twin</a>
+          <a href="#viewer">360° viewer</a>
+          <a href="#detection">Object detection</a>
+          <a href="#segmentation">Scan-to-BIM</a>
+          <a href="#family-search">Family search</a>
+        </nav>
+        <article class="spread survey" id="terrain" aria-labelledby="terrain-title">
+          <div class="copytext">
+            <p class="dates">2025 – 2026</p>
+            <h3 id="terrain-title">Point cloud segmentation and classification</h3>
+            <p>I used a pretrained Point Transformer V3 to classify walls, floors, ceilings, doors and windows. To label other objects I projected SAM 3 masks onto the scan and checked visibility from several viewpoints.</p>
+            <h4>A curved curb in a ground survey</h4>
+            <p>A single surface across the asphalt and planting bed would smooth out the curb. I grouped the points by geometry, traced the edge and fitted separate elevations on each side.</p>
+            <p>I created two Revit Toposolids with 319 control points. I kept the trees in the scan and excluded them from the fit. The thickness below ground is illustrative.</p>
+            <div class="check">
+              <h4>Vertical difference from the scan</h4>
+              <table>
+                <thead><tr><th scope="col">Surface</th><th scope="col">Median</th><th scope="col">95th percentile</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Asphalt</th><td>3.9 mm</td><td>15.4 mm</td></tr>
+                  <tr><th scope="row">Planting bed</th><td>13.4 mm</td><td>41.5 mm</td></tr>
+                </tbody>
+              </table>
+              <p>Absolute differences at 84,809 filtered points held out of the height fit for this crop.</p>
             </div>
-          </div>
-          <figure class="evidence">
-            <fieldset class="office">
-              <legend class="sr-only">Compare the simulated office scan and reconstruction</legend>
-              <input type="radio" name="office" id="office-points" value="scan">
-              <label for="office-points">Point cloud</label>
-              <input type="radio" name="office" id="office-model" value="model" checked>
-              <label for="office-model">Reconstructed model</label>
-              <div class="drawing">
-                <img class="points" src="assets/img/office-points.webp" width="1000" height="620" alt="The office scan with furniture obscuring some of the windows." loading="lazy">
-                <img class="model" src="assets/img/office-model.webp" width="1000" height="620" alt="The reconstructed office with five doors and thirteen windows." loading="lazy">
+            <details class="snippet">
+              <summary>Open3D · Sampling returns</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python</span><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python example"><code>pcd = o3d.geometry.PointCloud()
+pcd.points = o3d.utility.Vector3dVector(xyz)
+sample = pcd.voxel_down_sample(0.053)
+tree = o3d.geometry.KDTreeFlann(sample)
+n, ids, d2 = tree.search_knn_vector_3d(q, 16)
+near = np.asarray(sample.points)[ids]
+height = np.median(near[:, 2])</code></pre>
               </div>
-            </fieldset>
-            <figcaption>Simulated office, 9.7 million points from ten scan positions. <a href="assets/img/scan-to-bim.jpg">Viewer screenshot</a></figcaption>
+            </details>
+          </div>
+          <figure class="evidence" id="grade" data-lab="terrain">
+            <div class="lab-floor">
+              <div class="switches modes" role="group" aria-label="Roadside layers" hidden>
+                <button type="button" aria-pressed="false" data-mode="scan">Laser scan</button>
+                <button type="button" aria-pressed="true" data-mode="classes">Classes</button>
+                <button type="button" aria-pressed="false" data-mode="model">Toposolids</button>
+              </div>
+              <label class="check-ctrl" hidden><input type="checkbox" checked id="tree-layer"> Trees</label>
+            </div>
+            <div class="model-canvas">
+              <img class="standin" src="assets/views/terrain-classes.webp" width="1440" height="920" loading="lazy" alt="Roadside laser survey in local coordinates. Two trees grow in the planting bed above the asphalt and curved curb.">
+              <canvas hidden role="slider" aria-label="Rotate the roadside survey" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="ground-tip"></canvas>
+              <button type="button" class="reset" hidden>Reset view</button>
+              <div class="legend">
+                <span>Asphalt</span><span>Curb</span><span>Planting bed</span><span>Trees</span>
+              </div>
+            </div>
+            <figcaption class="spread-caption">
+              <span>Field scan · local coordinates</span>
+              <span class="hint" id="ground-tip">Drag or use arrow keys to rotate</span>
+            </figcaption>
+          </figure>
+          <div class="probe-copy copytext">
+            <h4>Inspect a cross-section</h4>
+            <p>Move the cut along the curb. A k-d tree finds the nearest ground returns on either side. The two profiles show where the grade changes.</p>
+            <div class="links"><a href="#stack" data-code-link="tree">Nearest-neighbour code ↓</a></div>
+          </div>
+          <figure class="probe" id="probe">
+            <svg id="profile-plot" viewBox="0 0 760 166" role="img" aria-label="Cross-section of the curb. Survey points against the lower and upper surfaces."></svg>
+            <div class="profile-control" hidden>
+              <label for="station">Curb section</label>
+              <input type="range" min="2" max="18" value="8" step="1" id="station">
+              <output for="station" id="rise">60 mm rise</output>
+            </div>
+            <figcaption class="spread-caption"><span>Survey points and model section</span><span id="nearest">32 nearest returns</span></figcaption>
           </figure>
         </article>
-
-        <article class="project" id="detection">
-          <div class="description">
-            <h3>Detecting manhole covers and drainage grates</h3>
-            <p class="byline">WeScan Solutions, 2026</p>
-            <p>I trained a YOLO26 model to map covers and grates in orthophotos. The detection run reached 0.822 mAP50. My software merges detections across overlapping tiles and exports the masks as georeferenced polygons for QGIS.</p>
-            <p>On one test tile, a single cover spanned about 180 pixels. The close-range model identified it correctly. A second model trained for objects 10 to 25 pixels across returned six false positives.</p>
-            <div class="links">
-              <a href="https://huggingface.co/spaces/P-khosravi/geo-object-detection">Hugging Face demo <span aria-hidden="true">↗</span></a>
-              <a href="https://huggingface.co/P-khosravi/manhole-detection-yolo26">Model weights</a>
-              <a href="https://github.com/Pouria-khosravi/geo-object-detection">Source code</a>
+        <article class="spread reverse features" id="opencv" aria-labelledby="features-title">
+          <div class="copytext">
+            <p class="dates">2026</p>
+            <h3 id="features-title">Mobile mapping and LiDAR registration</h3>
+            <p>I aligned tunnel panoramas with LiDAR by matching image features to rendered scan intensity. I corrected drift in the camera trajectory and checked each correction against neighbouring camera positions.</p>
+            <h4>Feature matching in OpenCV</h4>
+            <p>These two views from a simulated workshop share a camera centre. Repeated details make some benches and window frames hard to tell apart.</p>
+            <p>I used OpenCV’s ORB features to find candidate pairs and RANSAC to estimate a homography. Change the pixel tolerance to see which matches agree with that transformation.</p>
+            <details class="snippet">
+              <summary>OpenCV · Checking geometry</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python</span><a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/blob/main/examples/matches.py">Full example ↗</a><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python example"><code>orb = cv.ORB_create(nfeatures=1150,
+                    fastThreshold=12)
+ka, da = orb.detectAndCompute(a, None)
+kb, db = orb.detectAndCompute(b, None)
+bf = cv.BFMatcher(cv.NORM_HAMMING)
+pairs = bf.knnMatch(da, db, k=2)
+good = [m for m, n in pairs
+        if m.distance &lt; .75 * n.distance]
+x = np.float32([ka[m.queryIdx].pt for m in good])
+y = np.float32([kb[m.trainIdx].pt for m in good])
+H, keep = cv.findHomography(x, y, cv.RANSAC, 2)</code></pre>
+              </div>
+            </details>
+          </div>
+          <figure class="evidence" id="pairs">
+            <div class="pair-labels">
+              <span>View A · 15°</span><span>View B · 44°</span>
             </div>
+            <div class="pair-frames">
+              <img src="assets/views/left.webp" width="720" height="496" alt="Perspective looking down a workshop aisle" loading="lazy">
+              <img src="assets/views/right.webp" width="720" height="496" alt="Overlapping view rotated 29 degrees to the right" loading="lazy">
+              <svg id="pair-overlay" viewBox="0 0 1456 496" aria-hidden="true"></svg>
+            </div>
+            <div class="match-controls" hidden>
+              <label for="tolerance">Tolerance</label>
+              <input id="tolerance" type="range" min="0.5" max="8" value="2" step="0.5">
+              <output for="tolerance" id="threshold">2 px</output>
+              <button type="button" class="outliers" aria-pressed="true">Show outliers</button>
+            </div>
+            <figcaption class="spread-caption">
+              <span id="pair-score">345 candidate pairs</span>
+              <span class="line-key">A sample of the matches</span>
+            </figcaption>
+          </figure>
+        </article>
+        <article class="spread bore" id="tunnel" aria-labelledby="bore-title">
+          <div class="copytext">
+            <p class="dates">2026</p>
+            <h3 id="bore-title">Tunnel digital twin</h3>
+            <p>I fitted tunnel cross-sections to LiDAR and projected survey images onto the lining to make metric maps. I built a web viewer and a Revit add-in for fitting the tunnel geometry.</p>
+            <p>The distance along the tunnel and the angle from its crown locate an observation in both views. Select a mark on the unrolled map to see its position in cross-section.</p>
+            <div class="links"><a href="https://github.com/Pouria-khosravi/tunnel-lining-twin">Tunnel viewer and geometry ↗</a></div>
+          </div>
+          <figure class="evidence" id="lining">
+            <div class="tube-head">
+              <svg id="section-view" viewBox="0 0 310 233" role="img" aria-label="Tunnel cross-section showing the location of the selected observation">
+                <path class="ring" d="M56.7 193.83 A120 120 0 1 1 253.3 193.83 Z"/>
+                <path class="tick" d="M155 5V209 M24 125H286 M38 194H272"/>
+                <path class="deckline" d="M56.7 193.83H253.3"/>
+                <path id="tube-ray" d="M155 125L93 22"/>
+                <circle id="tube-mark" cx="93" cy="22" r="7"/>
+                <circle fill="currentColor" cx="155" cy="125" r="3"/>
+              </svg>
+              <dl class="reading">
+                <div><dt>Observation</dt><dd id="kind">Crack</dd></div>
+                <div><dt>Chainage</dt><dd id="chainage">76.64 m</dd></div>
+                <div><dt>From crown</dt><dd id="angle">−30.8°</dd></div>
+              </dl>
+              <div class="inspection">
+                <canvas width="330" height="288" role="img" aria-label="Enlarged synthetic lining detail at the selected point"></canvas>
+              </div>
+            </div>
+            <div class="tube-map">
+              <img src="assets/views/lining.jpg" width="4800" height="872" alt="Unrolled lining of the simulated 120 metre tunnel." loading="lazy">
+              <svg viewBox="0 0 4800 872" aria-hidden="true"></svg>
+            </div>
+            <div class="tube-select" hidden>
+              <button type="button" aria-label="Previous observation">←</button>
+              <input type="range" id="defect" min="1" max="29" value="22" aria-label="Tunnel observation">
+              <button type="button" aria-label="Next observation">→</button>
+            </div>
+            <figcaption class="spread-caption"><span>Simulated tunnel · 120 m</span><span id="tube-count">29 observations</span></figcaption>
+          </figure>
+        </article>
+        <article class="field" id="viewer" aria-labelledby="viewer-title">
+          <div class="field-head">
+            <div><p class="dates">2026</p><h3 id="viewer-title">Web platforms for scans and panoramas</h3></div>
+            <p>I built an <a href="https://github.com/Pouria-khosravi/pointcloud-lod-streaming">octree</a> for streaming point clouds to browsers and Revit. My React viewers connect panoramic photographs to floor plans. A surveyor can add an image on a phone while someone in the office has the same plan open. The clients check the survey revision and reload the photographs that changed.</p>
+            <div class="links"><a href="https://github.com/Pouria-khosravi/panorama-walkthrough">Panorama viewer code ↗</a></div>
+          </div>
+          <figure id="walkthrough">
+            <div class="field-app">
+              <div class="field-sample">
+                <img src="assets/views/left.webp" width="720" height="496" loading="lazy" alt="Workshop panorama with a roof truss, ductwork and workbenches.">
+                <img src="assets/views/plan.svg" width="360" height="320" loading="lazy" alt="Workshop plan showing four camera stations.">
+              </div>
+            </div>
+            <figcaption class="spread-caption">
+              <span>Four simulated panoramas. Both views share state in this browser.</span>
+              <a class="peer" href="?field=1#viewer" target="_blank" rel="noopener" hidden>Open a second view ↗</a>
+            </figcaption>
+          </figure>
+          <div class="field-tail">
+            <div class="copytext">
+              <h4>From a site visit to the office</h4>
+              <p>Pick a station on the plan, drag the panorama and save the view. The camera direction and saved view are shared between the two panels.</p>
+            </div>
+            <div class="copytext">
+              <h4>Connecting two clients with FastAPI</h4>
+              <p>In the <a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/tree/main/examples">runnable Python example</a>, FastAPI accepts a station and viewing angles. A second client checks for changes every four seconds. The public page runs entirely in your browser.</p>
+              <details class="snippet">
+              <summary>FastAPI · Accepting a saved view</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python</span><a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/blob/main/examples/api.py">Full example ↗</a><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python example"><code>class View(BaseModel):
+    station: int = Field(ge=1, le=4)
+    yaw: float = Field(ge=0, lt=360)
+    pitch: float = Field(ge=-70, le=70)
+
+@app.post("/api/views")
+async def save(view: View):
+    return record(view)</code></pre>
+              </div>
+            </details>
+            </div>
+          </div>
+        </article>
+        <article class="spread vision" id="detection" aria-labelledby="detect-title">
+          <div class="copytext">
+            <p class="dates">2026</p>
+            <h3 id="detect-title">Object detection and segmentation</h3>
+            <p>For repeated objects in aerial surveys, I train YOLO26 on orthophoto tiles. A detector gives me a location. When I need a footprint for GIS, I train the segmentation variant on polygon labels and convert the masks to map coordinates.</p>
+            <p>For building services, I experiment with vision-language models (VLMs) that propose a box from a description. I compare SAM 3 masks prompted by those boxes with masks prompted directly by text.</p>
+            <p>The ceiling light fills only a quarter of its box. Projecting the whole box onto a scan would pick up points on the ceiling as well as the light.</p>
+            <div class="links">
+              <a href="https://huggingface.co/spaces/P-khosravi/geo-object-detection">Hugging Face demo ↗</a>
+              <a href="https://github.com/Pouria-khosravi/geo-object-detection">Inference code ↗</a>
+            </div>
+            <details class="snippet">
+              <summary>YOLO · Boxes and masks</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python · example training setup</span><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python · example training setup example"><code>from ultralytics import YOLO
+
+for weights, labels in [
+    ("yolo26m.pt", "boxes.yaml"),
+    ("yolo26m-seg.pt", "polygons.yaml"),
+]:
+    model = YOLO(weights)
+    model.train(data=labels, imgsz=640)
+    metrics = model.val(split="val")</code></pre>
+              </div>
+            </details>
           </div>
           <figure class="evidence" id="detections">
-            <div class="tiles">
-              <div class="tile">
-                <img src="assets/img/manholes-cluster.png" width="640" height="640" alt="A storm drain and a rectangular cover side by side">
-                <div class="mask grate" data-score="0.941">
-                  <svg viewBox="0 0 160 160" aria-hidden="true">
-                    <path d="M1,58 1,100 32,100 33,99 39,99 40,100 41,99 41,67 42,66 43,58Z" fill-rule="evenodd"/>
-                    <rect x="1.1" y="58.2" width="42.0" height="41.8"/>
-                  </svg>
-                  <span>Grate 0.941</span>
-                </div>
-                <div class="mask cover" data-score="0.399">
-                  <svg viewBox="0 0 160 160" aria-hidden="true">
-                    <path d="M51,54 54,58 53,61 54,62 51,66 51,106 54,107 76,106 77,105 78,106 79,105 80,106 81,105 82,106 87,106 88,105 106,106 111,101 112,97 108,94 107,89 109,83 112,78 106,67 106,63 107,62 106,61 106,53 105,52 70,52 69,54 66,56 61,55 59,53 60,52 53,52Z" fill-rule="evenodd"/>
-                    <rect x="51.5" y="52.4" width="66.1" height="55.5"/>
-                  </svg>
-                  <span>Cover 0.399</span>
-                </div>
+            <div class="lab-floor">
+              <div class="switches" role="group" aria-label="Object display" hidden>
+                <button type="button" aria-pressed="false" data-layer="photo">Photograph</button>
+                <button type="button" aria-pressed="false" data-layer="box">Box</button>
+                <button type="button" aria-pressed="true" data-layer="mask">Mask</button>
               </div>
-              <div class="tile">
-                <img src="assets/img/manholes-pair.png" width="640" height="640" alt="A single rectangular cover on light paving">
-                <div class="mask cover" data-score="0.864">
-                  <svg viewBox="0 0 160 160" aria-hidden="true">
-                    <path d="M47,56 47,104 50,104 51,103 55,103 56,104 62,102 98,102 99,103 110,103 110,59 109,58 103,56Z" fill-rule="evenodd"/>
-                    <rect x="47.6" y="56.9" width="63.1" height="47.1"/>
-                  </svg>
-                  <span>Cover 0.864</span>
-                </div>
+              <span class="hint">Survey close-ups</span>
+            </div>
+            <div class="casegrid">
+              <div class="crop" data-sample="air">
+                <img src="assets/objects/air.webp" width="568" height="293" alt="Wall-mounted air conditioner" loading="lazy">
+                <span>Air conditioner</span>
+              </div>
+              <div class="crop" data-sample="fire">
+                <img src="assets/objects/fire.webp" width="177" height="211" alt="Fire extinguisher with looped hose" loading="lazy">
+                <span>Extinguisher</span>
+              </div>
+              <div class="crop" data-sample="light">
+                <img src="assets/objects/light.webp" width="720" height="371" alt="Diagonal fluorescent ceiling fixture" loading="lazy">
+                <span>Ceiling light</span>
+              </div>
+              <div class="crop" data-sample="panel">
+                <img src="assets/objects/panel.webp" width="219" height="261" alt="Electrical enclosure with a translucent cover" loading="lazy">
+                <span>Panel</span>
               </div>
             </div>
-            <div class="threshold" hidden>
-              <label for="cutoff">Confidence threshold</label>
-              <input id="cutoff" type="range" min="0.30" max="1" step="0.01" value="0.30">
-              <output for="cutoff" id="cutoff-value">0.30</output>
-              <span id="results" role="status">3 detections</span>
-            </div>
-            <figcaption>Predictions on two sample tiles from the Hugging Face demo.</figcaption>
+            <figcaption id="object-note">Saved segmentation outputs. The boxes follow the extents of the masks.</figcaption>
           </figure>
+          <dialog id="detail" aria-labelledby="detail-title" aria-describedby="coverage">
+            <form method="dialog">
+              <h4 id="detail-title">Fixture detail</h4>
+              <button type="submit">Close ×</button>
+            </form>
+            <div class="detail-media"><canvas role="img"></canvas></div>
+            <div class="switches" role="group" aria-label="Inspect the fixture">
+              <button type="button" aria-pressed="false" data-view="photo">Photograph</button>
+              <button type="button" aria-pressed="false" data-view="box">Box</button>
+              <button type="button" aria-pressed="false" data-view="mask">Mask</button>
+              <button type="button" aria-pressed="true" data-view="extra">Difference</button>
+            </div>
+            <p id="coverage" aria-live="polite"></p>
+          </dialog>
         </article>
 
-        <article class="project" id="family-search">
-          <div class="description">
-            <h3>Finding Revit families from survey photographs</h3>
-            <p class="byline">WeScan Solutions, 2026</p>
-            <p>I built a search tool that compares a site photograph with rendered views of Revit families. The demo combines OpenCLIP and DINOv2 image features with catalog metadata. You can change their weights and inspect the resulting geometry in 3D.</p>
-            <div class="links">
-              <a href="https://huggingface.co/spaces/P-khosravi/revit-family-manager">Hugging Face demo <span aria-hidden="true">↗</span></a>
-              <a href="https://github.com/Pouria-khosravi/family-visual-search">Code example</a>
+        <article class="story" id="segmentation" aria-labelledby="scan-title">
+          <div class="chapter" id="workshop">
+            <div class="copytext">
+              <p class="dates">2025 – 2026</p>
+            <h3 id="scan-title">Scan-to-BIM and Revit automation</h3>
+              <p>A gap in a wall scan can be a window. It can also be the area behind a cabinet. I use the scanner positions to check which parts of the wall were visible from each station.</p>
+              <p>I reconstruct walls, doors and windows from classified point clouds and export them to IFC. I also built <a href="https://github.com/Pouria-khosravi/revit-agent">Revit Agent</a>, an MCP server for inspecting and editing models through the Revit API.</p>
+              <p>In this example, I simulated 19 scans of a workshop and its adjoining offices. Drag the divider to compare the returns with the original reference model.</p>
+              <div class="links">
+                <a href="assets/data/workshop.ifczip" download>Workshop IFC <span>(306 KB)</span></a>
+                <a href="https://github.com/Pouria-khosravi/scan-to-bim">Reconstruction code ↗</a>
+              </div>
+              <details class="snippet">
+              <summary>Open3D · Sampling a surface</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python</span><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python example"><code>scene = o3d.t.geometry.RaycastingScene()
+scene.add_triangles(mesh)
+hits = scene.cast_rays(rays)
+depth = hits["t_hit"].numpy()
+r = rays.numpy()
+xyz = r[..., :3] + r[..., 3:] * depth[..., None]
+points = xyz[np.isfinite(depth)]</code></pre>
+              </div>
+            </details>
             </div>
           </div>
-          <figure class="evidence">
-            <div class="windows">
-              <img src="assets/img/window.png" width="537" height="808" alt="Survey photograph of a window with a transom and shutter." loading="lazy">
-              <img src="assets/img/window-match.png" width="384" height="253" alt="First Revit match, a double casement with a transom." loading="lazy">
-              <img src="assets/img/window-alternate.png" width="384" height="253" alt="Second Revit match with a different frame." loading="lazy">
+          <div class="story-board">
+            <div class="story-switch switches" role="group" aria-label="Scan-to-BIM comparison" hidden>
+              <button type="button" aria-pressed="true" data-panel="0">Building</button>
+              <button type="button" aria-pressed="false" data-panel="1">Window fit</button>
             </div>
-            <figcaption>Survey photograph and the two highest-ranked families at the default weights.</figcaption>
+            <figure class="scene-pane building">
+              <div class="wipe">
+                <img src="assets/views/reference.webp" width="2048" height="1280" alt="Workshop reference model with sawtooth roofs, roof plant, glazed stairwell and four levels of offices." loading="lazy">
+                <img src="assets/views/returns.webp" width="2048" height="1280" alt="Laser returns from the same workshop seen from the same viewpoint." loading="lazy">
+                <div class="seam" aria-hidden="true">
+                  <svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M15 15l-5 5 5 5m10-10 5 5-5 5"/></svg>
+                </div>
+                <input type="range" min="0" max="100" step="1" value="48" aria-label="Percentage of simulated scan visible" id="wipe" hidden>
+              </div>
+              <figcaption class="spread-caption">
+                <span>Simulated scan <span class="long">· 5.9 million returns</span></span>
+                <span>Reference BIM <span class="long">· IFC4</span></span>
+              </figcaption>
+            </figure>
+            <figure class="scene-pane opening" id="opening" data-lab="opening">
+              <div class="model-canvas">
+                <img class="standin" src="assets/views/opening-fit.webp" width="1440" height="900" loading="lazy" alt="A fixed Revit window mounted in the wall, with the original point cloud overlaid.">
+                <canvas hidden role="slider" aria-label="Rotate the Revit window" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="fit-tip"></canvas>
+                <div class="readings"><span>1.80 × 1.80 m</span><span>0.90 m sill</span></div>
+                <button type="button" class="reset" hidden>Reset view</button>
+              </div>
+              <div class="lab-floor">
+                <div class="switches modes" role="group" aria-label="Workshop opening layers" hidden>
+                  <button type="button" aria-pressed="false" data-mode="scan">Returns</button>
+                  <button type="button" aria-pressed="true" data-mode="fit">Overlay</button>
+                  <button type="button" aria-pressed="false" data-mode="model">Revit</button>
+                </div>
+                <span class="hint" id="fit-tip">Drag to rotate. Use the arrow keys to orbit.</span>
+              </div>
+              <figcaption class="sr-only">Window and cut wall exported from a Revit 2026 study.</figcaption>
+            </figure>
+          </div>
+          <div class="chapter" id="window">
+            <div class="copytext">
+              <h3>Fitting a window family</h3>
+              <p>I isolated a window on the workshop’s east wall. After fitting the wall plane, I measured the gap on successive horizontal and vertical slices.</p>
+              <dl class="dimensions">
+                <div><dt>Opening</dt><dd>1,799 × 1,799 mm</dd></div>
+                <div><dt>Revit family</dt><dd>1,800 × 1,800 mm</dd></div>
+                <div><dt>Sill and head</dt><dd>900 and 2,700 mm</dd></div>
+              </dl>
+              <p>I placed a fixed window in a 300 mm Revit wall and checked that it cut the host. The overlay shows the exported family and the simulated returns.</p>
+              <details class="snippet">
+              <summary>Revit API · Placing the window</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>C# · inside a transaction</span><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="C# · inside a transaction example"><code>double sill = UnitUtils.ConvertToInternalUnits(
+    900, UnitTypeId.Millimeters);
+if (!type.IsActive) type.Activate();
+var part = doc.Create.NewFamilyInstance(
+    centre, type, wall, level,
+    StructuralType.NonStructural);
+part.get_Parameter(BuiltInParameter
+    .INSTANCE_SILL_HEIGHT_PARAM).Set(sill);
+doc.Regenerate();
+bool hosted = wall.FindInserts(true, false,
+    true, true).Contains(part.Id);</code></pre>
+              </div>
+            </details>
+            </div>
+          </div>
+        </article>
+        <article class="spread reverse retrieval" id="family-search" aria-labelledby="family-heading">
+          <div class="copytext">
+            <h3 id="family-heading">Finding Revit families from a photograph</h3>
+            <p>I compare a survey photograph with rendered views of Revit families. The full search tool combines OpenCLIP and DINOv2 image features with catalogue text. I use the ranking to narrow the choices before checking dimensions in Revit.</p>
+            <p>Choose a photograph and change the weight of the two image models. This example ranks front views of 36 window types using precomputed image similarities.</p>
+            <div class="links">
+              <a href="https://huggingface.co/spaces/P-khosravi/revit-family-manager">Explore on Hugging Face ↗</a>
+              <a href="https://github.com/Pouria-khosravi/family-visual-search">Search code ↗</a>
+            </div>
+          </div>
+          <figure class="evidence" id="ranking">
+            <div class="switches" role="group" aria-label="Survey window" hidden>
+              <button type="button" data-choice="0" aria-pressed="true">Roller shutter</button>
+              <button type="button" data-choice="1" aria-pressed="false">Two panes</button>
+              <button type="button" data-choice="2" aria-pressed="false">Security grille</button>
+            </div>
+            <div class="catalog">
+              <div><img id="query" src="assets/img/window.png" width="537" height="808" alt="Window with a transom and roller shutter" loading="lazy"><span>Survey photo</span></div>
+              <div><img id="match-a" src="assets/img/window-match.png" width="384" height="253" alt="First-ranked window family" loading="lazy"><span>First <b></b></span></div>
+              <div><img id="match-b" src="assets/img/window-alternate.png" width="384" height="253" alt="Second-ranked window family" loading="lazy"><span>Second <b></b></span></div>
+            </div>
+            <div class="weights" hidden>
+              <span>OpenCLIP <b>50%</b></span>
+              <input type="range" min="0" max="100" step="1" value="50" id="model-weight" aria-label="DINOv2 weight in image similarity">
+              <span><b>50%</b> DINOv2</span>
+            </div>
+            <figcaption>Image similarity scores on a scale from 0 to 1. Higher scores place a family closer to the photograph.</figcaption>
           </figure>
         </article>
-
-        <div class="more-work">
-          <h3>Other software</h3>
-          <dl>
-            <div>
-              <dt><a href="https://github.com/Pouria-khosravi/tunnel-lining-twin">Tunnel inspection</a></dt>
-              <dd>A 3D tunnel model linked to survey panoramas and an unrolled map of the lining.</dd>
-            </div>
-            <div>
-              <dt><a href="https://github.com/Pouria-khosravi/pointcloud-lod-streaming">Point cloud streaming</a></dt>
-              <dd>An octree for loading the visible parts of a large scan in a browser or in Revit.</dd>
-            </div>
-            <div>
-              <dt><a href="https://github.com/Pouria-khosravi/panorama-walkthrough">Panorama viewer</a></dt>
-              <dd>A WebGL viewer for registered 360° images with floor plans and depth-based transitions.</dd>
-            </div>
-            <div>
-              <dt><a href="https://github.com/Pouria-khosravi/revit-agent">Revit Agent</a></dt>
-              <dd>An MCP server for inspecting and editing Revit models through undoable transactions.</dd>
-            </div>
-          </dl>
-        </div>
       </section>
 
       <section id="research" class="record">
         <h2>Research</h2>
         <div>
           <article>
-            <h3>Conference paper</h3>
+            <h3>Conference publication</h3>
             <p class="paper-title"><a href="https://doi.org/10.2749/incheon.2026.0815">Semi-Automated Bridge Inspection using Drones and Deep Learning</a></p>
             <p>Tommaso Panigati, Zahra Jalali, <strong>Pouria Khosravi</strong>, Pier Francesco Giordano and Maria Pina Limongelli.</p>
             <p><cite>IABSE Congress Reports</cite>, vol. 26, pp. 815–822. Incheon, South Korea, 2026.</p>
@@ -260,65 +583,121 @@
             <p class="paper-title"><a href="https://www.politesi.polimi.it/handle/10589/240866">Semi-Automated Bridge Inspection using Drones and Deep Learning</a></p>
             <p>With Zahra Jalali Varnamkhasti. Politecnico di Milano, July 2025.</p>
           </article>
-          <article id="geospatial">
-            <h3>Geospatial analysis and fieldwork</h3>
-            <p class="byline">Politecnico di Milano, 2022–2024</p>
+        </div>
+      </section>
+
+      <section id="geospatial" class="record academic">
+        <h2>Academic projects</h2>
+        <div>
+          <article>
+            <p class="dates">September 2023 – February 2024</p>
+            <h3>Rockfall and rock mass analysis at Orrido di Bellano</h3>
+            <p>Our group reconstructed a rock face from 110 photographs. We compared the joint orientations with field measurements and tested how well smartphone LiDAR captured the same facets.</p>
+          </article>
+          <article>
+            <p class="dates">September 2023 – February 2024</p>
+            <h3>Shallow landslide monitoring</h3>
+            <p>Our group registered successive laser scans of a laboratory slope under simulated rainfall. We measured surface change and compared displacement from digital image correlation with orthophotos.</p>
+          </article>
+          <article>
+            <p class="dates">September 2022 – July 2023</p>
+            <h3>Geospatial analysis for natural hazards</h3>
             <p>I used ArcGIS Pro to map avalanche hazard in Lombardy and validated geospatial data for post-earthquake building surveys.</p>
-            <p>At Orrido di Bellano, our group reconstructed a rock face from 110 photographs. We compared the joint orientations with measurements in the field and the results from smartphone LiDAR.</p>
-            <p>In a separate rainfall experiment, we tracked movement on a laboratory slope using repeated laser scans and digital image correlation.</p>
           </article>
         </div>
       </section>
 
-      <section id="experience" class="record">
-        <h2>Experience</h2>
-        <div>
-          <article>
-            <p class="dates">September 2025 – present</p>
-            <h3>Research and Development Engineer, BIM Specialist</h3>
-            <p class="affiliation">WeScan Solutions, Bergamo, Italy</p>
-            <p>I develop methods for processing laser scans, orthophotos and panoramic imagery. I also build and check Revit models against survey data. Recent work includes registering mobile mapping images to tunnel scans and fitting tunnel cross-sections to LiDAR data.</p>
-          </article>
-          <article>
-            <p class="dates">April – December 2021</p>
-            <h3>Project Manager Assistant</h3>
-            <p class="affiliation">Lenatechnic Construction Company, Kish, Iran</p>
-            <p>I prepared AutoCAD and Revit drawings and schedules for the renovation of a sports complex.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="education" class="record">
-        <h2>Education</h2>
-        <div>
-          <article>
-            <p class="dates">September 2022 – July 2025</p>
-            <h3>MSc in Civil Engineering for Risk Mitigation</h3>
-            <p class="affiliation">Politecnico di Milano, Lecco, Italy</p>
-          </article>
-          <article>
-            <p class="dates">September 2016 – September 2021</p>
-            <h3>BSc in Civil Engineering</h3>
-            <p class="affiliation">Sharif University of Technology International Campus, Kish, Iran</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="stack" class="record">
+      <section id="stack" class="record stack">
         <h2>Technical skills</h2>
+        <div class="examples">
+          <h3>Selected code examples</h3>
+          <div class="switches" role="group" aria-label="Code examples" hidden>
+            <button type="button" data-code="tree" aria-pressed="true">k-d tree</button>
+            <button type="button" data-code="three" aria-pressed="false">Three.js</button>
+            <button type="button" data-code="react" aria-pressed="false">React</button>
+            <button type="button" data-code="api" aria-pressed="false">FastAPI</button>
+          </div>
+          <div id="code-examples">
+            <details class="snippet">
+              <summary>Find nearby returns in the survey</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python · SciPy</span><a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/blob/main/examples/api.py">Full example ↗</a><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python · SciPy example"><code># Build once, then query at each curb section.
+tree = cKDTree(ground)
+distance, index = tree.query(probe, k=16)
+near = ground[index]
+elevation = float(np.median(near[:, 2]))</code></pre>
+              </div>
+            </details>
+            <details class="snippet">
+              <summary>Draw the survey in local coordinates</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>JavaScript · Three.js</span><a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/blob/main/assets/scans.js">Full example ↗</a><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="JavaScript · Three.js example"><code>const geometry = new THREE.BufferGeometry()
+geometry.setAttribute('position',
+  new THREE.Float32BufferAttribute(xyz, 3))
+geometry.setAttribute('color',
+  new THREE.Float32BufferAttribute(rgb, 3))
+const dots = new THREE.PointsMaterial({
+  vertexColors: true, size, sizeAttenuation: false
+})
+scene.add(new THREE.Points(geometry, dots))</code></pre>
+              </div>
+            </details>
+            <details class="snippet">
+              <summary>Keep the camera and plan in sync</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>JSX · React</span><a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/blob/main/src/field.jsx">Full example ↗</a><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="JSX · React example"><code>const [view, setView] = useState(initialView)
+return (
+  &lt;&gt;
+    &lt;Panorama view={view} onChange={setView} /&gt;
+    &lt;Plan view={view} onChange={setView} /&gt;
+  &lt;/&gt;
+)</code></pre>
+              </div>
+            </details>
+            <details class="snippet">
+              <summary>Connect a 3D selection to Python</summary>
+              <div class="codebox">
+                <div class="code-tools"><span>Python · FastAPI</span><a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io/blob/main/examples/api.py">Full example ↗</a><button type="button" class="copy" hidden>Copy code</button></div>
+                <pre tabindex="0" aria-label="Python · FastAPI example"><code>@app.get("/api/ground")
+async def ground_at(x: float, y: float, z: float):
+    probe = np.array([x, y, z])
+    distance, index = tree.query(probe, k=16)
+    near = ground[index]
+    return {
+        "count": len(near),
+        "height_m": float(np.median(near[:, 2])),
+    }</code></pre>
+              </div>
+            </details>
+          </div>
+          <div class="code-context" id="code-context" hidden>
+            <a href="#terrain">Curb cross-section ↑</a>
+            <span id="code-result"></span>
+          </div>
+        </div>
         <dl class="skills">
-          <div><dt>Programming</dt><dd>Python, C#, TypeScript, JavaScript, SQL, MATLAB</dd></div>
-          <div><dt>Computer vision</dt><dd>PyTorch, OpenCV, YOLO, SAM, ONNX Runtime</dd></div>
-          <div><dt>3D survey and mapping</dt><dd>Open3D, CloudCompare, COLMAP, Metashape, QGIS, ArcGIS Pro</dd></div>
-          <div><dt>BIM and CAD</dt><dd>Revit, Revit API, IFC, AutoCAD, Civil 3D</dd></div>
-          <div><dt>Web and data</dt><dd>WebGL, React, FastAPI, PostgreSQL, Docker, AWS</dd></div>
+          <div><dt>Programming</dt><dd>Python, C#, TypeScript, SQL, Bash, MATLAB, LaTeX</dd></div>
+          <div><dt>Frameworks &amp; Libraries</dt><dd>PyTorch, OpenCV, Open3D, GeoPandas, React, Three.js, FastAPI</dd></div>
+          <div><dt>Computer Vision</dt><dd>Object detection, semantic segmentation, feature matching, Gaussian Splatting</dd></div>
+          <div><dt>3D Vision &amp; Geomatics</dt><dd>Photogrammetry, Structure from Motion (SfM), LiDAR registration, point cloud classification, RANSAC, DBSCAN</dd></div>
+          <div><dt>BIM</dt><dd>Scan-to-BIM, IFC, clash detection, Revit, Revit API, BIMvision, Autodesk Forma</dd></div>
+          <div><dt>Engineering Software</dt><dd>Agisoft Metashape, COLMAP, CloudCompare, QGIS, ArcGIS Pro, Trimble RealWorks, Autodesk ReCap, AutoCAD, Civil 3D, Blender</dd></div>
+          <div><dt>Developer Tools &amp; Platforms</dt><dd>Git, Docker, AWS, PostgreSQL, Autodesk Platform Services, MCP</dd></div>
         </dl>
+      </section>
+
+      <section id="languages" class="record">
+        <h2>Languages</h2>
+        <p><strong>Persian and Azeri</strong> (native) <span>English (fluent)</span> <span>Italian (A2)</span></p>
       </section>
     </main>
     <footer>
       <div class="footer-links">
         <a href="mailto:Pourya.khosravi@gmail.com">Pourya.khosravi@gmail.com</a>
-        <a href="Pouria-Khosravi-CV.pdf">CV (PDF)</a>
+        <a href="Pouria-Khosravi-CV.pdf?v=db7fdacae9">CV (PDF)</a>
         <a class="up" href="#top">Back to top ↑</a>
       </div>
       <p id="scan-credit">The bridge illustration uses a downsampled, recolored scan and reference labels from
@@ -326,6 +705,7 @@
         (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
         <a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io#bridge-visualization">Visualization source</a>
       </p>
+      <p>Education maps drawn from <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>. <a href="https://github.com/Pouria-khosravi/Pouria-khosravi.github.io#education-maps">Map credits and data sources</a>.</p>
     </footer>
   </div>
 </body>

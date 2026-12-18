@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+pydantic>=2.7,<3
+numpy>=2,<3
+scipy>=1.13,<2
+opencv-python-headless>=4.10,<6

@@ -1,12 +1,53 @@
 # Pouria Khosravi
 
-[Personal website](https://pouria-khosravi.github.io/) · [Public CV](https://pouria-khosravi.github.io/Pouria-Khosravi-CV.pdf)
+[Website](https://pouria-khosravi.github.io/) · [Public CV](https://pouria-khosravi.github.io/Pouria-Khosravi-CV.pdf) · [Runnable examples](examples/)
 
-A static GitHub Pages site about my work in civil engineering, geomatics and computer vision. The page uses locally hosted fonts and plain HTML, CSS and JavaScript. No build step is required.
+My civil engineering portfolio. The figures let readers inspect the measurements behind a Revit surface, follow an observation around a tunnel lining and compare a laser scan with an IFC model.
 
 ## Local preview
 
-Run `python -m http.server 8000 --bind 127.0.0.1` from the repository root and open [the local page](http://127.0.0.1:8000/). Use HTTP so that the browser can load the JavaScript module and scan.
+Run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open [the page](http://127.0.0.1:8000/). The site includes its fonts, models and compiled JavaScript. GitHub Pages serves static files. No API key, account or inference server is needed.
+
+- [index.html](index.html) contains the CV text, figures, captions and code excerpts.
+- [portfolio.js](assets/portfolio.js) loads the interactive figures as they approach the viewport. [scans.js](assets/scans.js) draws the point clouds and Revit geometry on demand. The figures include still views for browsers without WebGL.
+- [field.jsx](src/field.jsx) shares one camera pose between two React views. [panorama.js](src/panorama.js) projects rays into a spherical image using WebGL or Canvas. Two tabs on the same origin exchange saved views through BroadcastChannel.
+- [The Python examples](examples/) include a local FastAPI server for independent clients, the survey queries and an OpenCV matching experiment. The public page runs in the browser.
+
+After changing a file under `src/`, run `npm ci` and `npm run build` with a current Node.js LTS release. [The build script](tools/build.mjs) regenerates the two bundles and the [React](assets/field-license.txt) and [Three.js](assets/three-license.txt) license notices. HTML, CSS and other JavaScript modules need no build.
+
+## Survey and model examples
+
+### Ground profiles
+
+[Inspect the curb](https://pouria-khosravi.github.io/#terrain) in a small field sample with asphalt, a planting bed and two trees. The excerpt uses a rotated local frame, millimetre precision and display colours assigned by surface. It contains no geographic coordinates or original scan imagery. The colours describe the geometry in this example. The indoor point classification work described alongside it is a separate project.
+
+The two upper surfaces come from Revit Toposolids with 319 control points in total. Holding back a fifth of the spatial tiles from the height fit left 53,451 asphalt points and 31,358 planting-bed points to check against the exported triangles. The table reports absolute vertical differences on those filtered returns. The lower faces illustrate thickness. The numbers describe this crop only.
+
+At each section the [browser k-d tree](assets/section.js) looks up 16 neighbours on each side of the break in grade. The section intersects both model surfaces with a vertical plane. Orange dots mark the queried points.
+
+### Registration, tunnels and survey viewers
+
+- The [feature matching example](https://pouria-khosravi.github.io/#opencv) uses two views with a shared optical centre from the simulated workshop. OpenCV finds ORB pairs, then estimates a homography at 16 RANSAC tolerances. The slider selects a saved fit. The shared centre makes a single rotation between views a suitable teaching case.
+- The [tunnel figure](https://pouria-khosravi.github.io/#tunnel) uses the simulated 120 m lining and 29 observations from my [tunnel digital twin](https://github.com/Pouria-khosravi/tunnel-lining-twin). The unrolled map and the section refer to the same chainage and angle.
+- The [360° walkthrough](https://pouria-khosravi.github.io/#viewer) uses four rendered panoramas and the floor plan of the same simulated workshop.
+
+### Object detection and family search
+
+The [building services examples](https://pouria-khosravi.github.io/#detection) use tight crops and saved instance masks. Each enclosing box comes from the extent of its mask. The percentage is the fraction of box pixels inside the mask. It measures coverage, independent of detection confidence. The [orthophoto model](https://huggingface.co/spaces/P-khosravi/geo-object-detection) is a separate trained model.
+
+The [family search figure](https://pouria-khosravi.github.io/#family-search) uses three query images and front views of 36 window types from my [Revit family search](https://huggingface.co/spaces/P-khosravi/revit-family-manager). The browser changes the relative weight of two precomputed image similarities from OpenCLIP and DINOv2. The full search also uses catalogue text and other viewing directions.
+
+### Scan-to-BIM
+
+The [workshop comparison](https://pouria-khosravi.github.io/#segmentation) aligns simulated returns from 19 scanner positions with the [original IFC4 reference](assets/data/workshop.ifczip). Unzip the file to open `Workshop.ifc` in an IFC viewer. Both illustrations use the same orthographic camera.
+
+The second view isolates one opening. Measurements from horizontal and vertical slices supported a 1.80 m square fixed window in a 300 mm wall. I placed the family in Revit 2026 and exported the window and cut wall for comparison with the simulated returns. The [reconstruction repository](https://github.com/Pouria-khosravi/scan-to-bim) contains a separate example of recovering walls and openings from a scan.
+
+## Education maps
+
+I drew the Lecco and Kish maps from the [Mapzen Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). I cropped, smoothed and contoured Skadi elevation tiles N45E009, N26E053 and N26E054, accessed 18 December 2026. They illustrate the areas around the two campuses.
+
+[Terrain source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) include the EU-DEM layers produced using Copernicus data and information funded by the European Union, global GMTED2010 and SRTM from the U.S. Geological Survey, and ETOPO1 from the U.S. National Oceanic and Atmospheric Administration.
 
 ## Bridge visualization
 
@@ -23,17 +64,6 @@ To rebuild the packed asset from the original PLY with Python and NumPy, run
 ```sh
 python tools/prepare_bridge.py /path/to/bridge_8_cb_faro.ply
 ```
-
-## Point cloud processing and Scan-to-BIM
-
-The two office views and the [IFC4 model](assets/data/simulated-office.ifc) come from my public [Scan-to-BIM example](https://github.com/Pouria-khosravi/scan-to-bim). Both views use the same camera. The scan is a sample of the simulated points with the ceiling removed for visibility. The wall model shows the positions of the reconstructed doors and windows.
-
-The example uses a simulated office with 9,704,295 points from ten stations. The reconstruction found 9 of 9 walls, 5 doors and 13 windows. Two windows were obscured by cabinets. These results apply to the simulation. The downloadable IFC uses a relative filename and omits the optional change action in the owner history.
-
-## Survey imagery and computer vision
-
-- The orthophoto tiles are the public `manholes-cluster.png` and `manholes-pair.png` examples from [Geo Object Detection](https://huggingface.co/spaces/P-khosravi/geo-object-detection). The site displays simplified contours of the masks predicted by the ONNX demo at a minimum confidence of 0.30. The threshold control filters these saved predictions. The [model card](https://huggingface.co/P-khosravi/manhole-detection-yolo26) describes the training run and the comparison of object scales.
-- The window photograph and the two highest-ranked renderings are the public transom and shutter query and front views of types 3106 and 3061 from [Revit Family Manager](https://huggingface.co/spaces/P-khosravi/revit-family-manager) with its default weights.
 
 ## Typography
 
